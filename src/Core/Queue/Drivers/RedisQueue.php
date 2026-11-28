@@ -4,6 +4,7 @@ namespace HexaGen\Core\Queue\Drivers;
 use HexaGen\Core\Cache\Drivers\RedisCache;
 use HexaGen\Core\Config;
 use HexaGen\Core\Queue\Job;
+use HexaGen\Core\Queue\JobPayload;
 
 /**
  * Queue driver backed by Redis (BLPOP/RPUSH).
@@ -24,7 +25,7 @@ class RedisQueue
     {
         $this->cache->getClient()->rpush(
             $this->queueKey($job->getQueue()),
-            [serialize($job)]
+            [JobPayload::encode($job)]
         );
     }
 

@@ -60,4 +60,18 @@ final class BlueprintTest extends TestCase
 
         $this->assertStringContainsString("DEFAULT 'it''s'", implode("\n", $table->toSql('pgsql')));
     }
+
+    public function test_primary_compuesta_se_incluye_en_create_table(): void
+    {
+        $table = new Blueprint('role_user');
+        $table->unsignedBigInteger('role_id');
+        $table->unsignedBigInteger('user_id');
+        $table->primary(['role_id', 'user_id']);
+
+        foreach (['sqlite' => '"', 'pgsql' => '"', 'mysql' => '`'] as $driver => $q) {
+            $sql = $table->toSql($driver);
+            $this->assertCount(1, $sql, $driver);
+            $this->assertStringContainsString("PRIMARY KEY ({$q}role_id{$q}, {$q}user_id{$q})", $sql[0], $driver);
+        }
+    }
 }

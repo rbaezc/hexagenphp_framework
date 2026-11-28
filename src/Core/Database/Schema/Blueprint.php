@@ -215,6 +215,13 @@ class Blueprint
             $colDefs[] = $this->columnToSql($col, $driver);
         }
 
+        // primary([...]) es una restricción de tabla: va dentro del CREATE TABLE.
+        foreach ($this->indexes as $idx) {
+            if ($idx['type'] === 'primary') {
+                $colDefs[] = 'PRIMARY KEY (' . Grammar::columnList($driver, $idx['columns']) . ')';
+            }
+        }
+
         $body = implode(",\n    ", $colDefs);
         $statements[] = "CREATE TABLE {$table} (\n    {$body}\n)";
 
@@ -229,7 +236,9 @@ class Blueprint
 
         // Explicit index declarations
         foreach ($this->indexes as $idx) {
-            $statements = array_merge($statements, $this->indexToSql($idx, $driver));
+            if ($idx['type'] !== 'primary') {
+                $statements = array_merge($statements, $this->indexToSql($idx, $driver));
+            }
         }
 
         return $statements;
@@ -344,6 +353,9 @@ class Blueprint
         return match ($idx['type']) {
             'unique'  => ["CREATE UNIQUE INDEX {$name} ON {$table} ({$cols})"],
             'index'   => ["CREATE INDEX {$name} ON {$table} ({$cols})"],
+            'primary' => $driver === 'sqlite'
+                ? throw new \LogicException('SQLite no permite agregar una PRIMARY KEY a una tabla existente; declárela en Schema::create().')
+                : ["ALTER TABLE {$table} ADD PRIMARY KEY ({$cols})"],
             default   => [],
         };
     }

@@ -1,5 +1,38 @@
 # Changelog
 
+## v2.1.1 — 2026-11-27
+
+### Seguridad
+- **`Model::toArray()` / `toJson()` ignoraban `$hidden`.** `Model` redefinía los métodos del trait `HasCasts`, así que respuestas JSON con modelos exponían campos ocultos (p. ej. hashes de contraseña) y la configuración interna (`casts`, `hidden`...). Ahora se aplican `$casts`, `$appends`, `$hidden` y `$visible`.
+- **Payloads de la cola firmados.** Los jobs se guardan como `hg1:<base64>:<hmac-sha256 con APP_KEY>` y solo se deserializan payloads con firma válida; quien pueda escribir en la tabla `jobs` o en Redis ya no puede inyectar objetos con `unserialize()`.
+- Dependencias actualizadas (26 avisos de `composer audit` en Symfony, Twig, Guzzle y php-jwt). `config.platform.php = 8.3.0` para que el lock sea instalable en todo el rango soportado (antes incluía componentes Symfony 8.1, que requieren PHP 8.4).
+
+### Corregido
+- Clases que provocaban un error fatal al cargarse: `Console\ScheduledTask` (el scheduler no funcionaba), `Testing\ModelFactory` (factories), y las relaciones `HasManyThrough`, `HasOneThrough`, `MorphMany`, `MorphOne` y `MorphTo` (firmas incompatibles con `Relation`). Las relaciones se reescribieron para eager loading con `WHERE IN`.
+- `BelongsToMany` en eager loading usaba la columna del pivote como clave del modelo padre y siempre devolvía `[]`. `attach`/`detach` usan la conexión del modelo.
+- Los casts `array`/`json`/`collection`/`date`/`encrypted` se aplican al guardar con `create()`, `fill()`/`update()` y asignación directa (antes se insertaba `"Array"`; PostgreSQL lo rechazaba). Un valor `encrypted` no se vuelve a cifrar al guardar un modelo leído de la BD.
+- `Blueprint::primary([...])` se ignoraba en todos los motores; ahora genera `PRIMARY KEY (...)` en el `CREATE TABLE`.
+- Cola en base de datos:
+  - PostgreSQL truncaba el payload en el primer byte NUL (propiedades `private`/`protected`) y el job nunca se ejecutaba.
+  - Reserva atómica (compare-and-set): dos workers ya no pueden tomar el mismo job.
+  - `retry_after` se aplica: un job reservado por un worker caído vuelve a estar disponible.
+  - `fail()` guarda la cola y el payload reales (antes `unknown` y vacío); el worker mueve a `failed_jobs` en lugar de borrar.
+  - El worker podía llamar `failed()` del job de la iteración anterior.
+  - `queue:failed retry <id>` borraba el job sin volver a encolarlo.
+- `morphTo()` sin argumentos usa el nombre del método (como indica la documentación).
+- Documentación de relaciones alineada con el comportamiento real.
+
+### Pruebas y CI
+- `Tests\Smoke\AllClassesLoadTest`: compila y carga cada clase de `src/`.
+- Tests de relaciones, casts/`$hidden`, cola y scheduler; los de base de datos corren en SQLite y en PostgreSQL (`*PostgresTest`, con `HEXAGEN_TEST_PGSQL`).
+- Workflow `tests.yml`: PHP 8.3, 8.4 y 8.5 × SQLite + PostgreSQL 16, más `composer audit`.
+
+### Actualizar desde v2.1.0
+- Los jobs encolados con el formato anterior no se pueden leer: vacía la cola (deja que los workers la terminen) antes de desplegar.
+- `APP_KEY` es obligatoria para encolar jobs.
+- `Model::getPdo()` pasa de `protected` a `public`.
+- `toArray()` ahora aplica `$casts` (por ejemplo, una columna `array` sale como arreglo y no como cadena JSON).
+
 ## v2.1.0 — 2026-09-26
 
 ### Nuevo

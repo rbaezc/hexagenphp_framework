@@ -31,7 +31,8 @@ abstract class Model
         return self::$dbConnection;
     }
 
-    protected static function getPdo(): PDO
+    /** Conexión PDO de los modelos (también la usan las relaciones). */
+    public static function getPdo(): PDO
     {
         return self::getConnection()->getPdo();
     }
@@ -220,7 +221,7 @@ abstract class Model
             if (!isset($this->$key) && !property_exists($this, $key)) continue;
             $val = $this->$key ?? null;
             if ($key === $primaryKey && $val === null) continue;
-            $data[$key] = $val;
+            $data[$key] = $this->valueForStorage($key, $val);
         }
 
         $qb = new QueryBuilder($pdo, static::getTableName());
@@ -305,8 +306,10 @@ abstract class Model
         return new Relations\HasOneThrough($this, $related, $through, $firstKey, $secondKey, $localKey, $secondLocalKey);
     }
 
-    protected function morphTo(string $morphName, string $localKey = 'id'): Relations\MorphTo
+    protected function morphTo(?string $morphName = null, string $localKey = 'id'): Relations\MorphTo
     {
+        // Por defecto, el nombre del método que declara la relación (commentable → commentable_type / commentable_id).
+        $morphName ??= debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS, 2)[1]['function'];
         return new Relations\MorphTo($this, $morphName . '_type', $morphName . '_id', $localKey);
     }
 
@@ -328,18 +331,34 @@ abstract class Model
         foreach ($data as $key => $val) {
             $model->$key = $val;
         }
+        $model->storedAttributes = $data;
         return $model;
     }
 
-    // ── Array / JSON ──────────────────────────────────────────────────────────
+    /** Valores tal como vinieron de la BD; evita volver a cifrar un valor ya cifrado. */
+    private array $storedAttributes = [];
 
-    public function toArray(): array
+    /**
+     * Convierte el valor de una propiedad al formato de la columna según $casts
+     * (array/json → JSON, fechas → 'Y-m-d H:i:s', encrypted → cifrado).
+     */
+    private function valueForStorage(string $key, mixed $value): mixed
     {
-        return get_object_vars($this);
+        if ($value === null || !isset($this->casts[$key])) {
+            return $value;
+        }
+        if ($this->casts[$key] === 'encrypted'
+            && array_key_exists($key, $this->storedAttributes)
+            && $this->storedAttributes[$key] === $value) {
+            return $value;
+        }
+        if ($value instanceof \HexaGen\Core\Support\Collection) {
+            $value = $value->all();
+        }
+        return $this->castForStorage($key, $value);
     }
 
-    public function toJson(): string
-    {
-        return json_encode($this->toArray(), JSON_UNESCAPED_UNICODE);
-    }
+    // toArray()/toJson() vienen de HasCasts: aplican $casts, $appends, $hidden y $visible.
+    // No redefinirlas aquí: un método de la clase tiene prioridad sobre el del trait
+    // y $hidden dejaría de aplicarse (se filtraban, p. ej., hashes de contraseña).
 }
