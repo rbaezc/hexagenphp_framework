@@ -6,10 +6,15 @@ class ScheduledTask
     private string $expression  = '* * * * *';
     private string $description = '';
 
-    public function __construct(private \Closure|callable $callback) {}
+    private \Closure $callback;
+
+    public function __construct(callable $callback)
+    {
+        $this->callback = \Closure::fromCallable($callback);
+    }
 
     public function setDescription(string $desc): void { $this->description = $desc; }
-    public function getCallback(): callable             { return $this->callback; }
+    public function getCallback(): \Closure             { return $this->callback; }
     public function getDescription(): string            { return $this->description; }
     public function getCron(): string                   { return $this->expression; }
     public function describe(string $desc): static      { $this->description = $desc; return $this; }
@@ -49,7 +54,6 @@ class ScheduledTask
     public function isDue(?\DateTimeImmutable $now = null): bool
     {
         $now ??= new \DateTimeImmutable();
-    {
         [$min, $hour, $day, $month, $weekday] = explode(' ', $this->expression);
         return $this->matchesCronField($min, (int)$now->format('i'))
             && $this->matchesCronField($hour, (int)$now->format('H'))

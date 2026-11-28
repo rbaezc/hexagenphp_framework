@@ -2,42 +2,82 @@
 namespace HexaGen\Core\Database\Relations;
 
 use HexaGen\Core\Database\Model;
-use HexaGen\Core\Database\QueryBuilder;
 
+/**
+ * Relación "a través de" un modelo intermedio (eager loading con 2 consultas IN).
+ *
+ *   Country → Airline (airlines.country_id) → Flight (flights.airline_id)
+ *   $this->hasManyThrough(Flight::class, Airline::class, 'country_id', 'airline_id');
+ *
+ * - firstKey:       columna del modelo intermedio que apunta al padre.
+ * - secondKey:      columna del modelo final que apunta al intermedio.
+ * - localKey:       clave del padre (por defecto id).
+ * - secondLocalKey: clave del modelo intermedio (por defecto id).
+ */
 class HasManyThrough extends Relation
 {
     public function __construct(
-        protected Model $parent,
-        protected string $relatedClass,
+        Model $parent,
+        string $relatedClass,
         protected string $throughClass,
         protected string $firstKey,
         protected string $secondKey,
-        protected string $localKey = 'id',
-        protected string $secondLocalKey = 'id'
-    ) {}
-
-    public function getRelationResults(): array
-    {
-        $throughTable  = (new $this->throughClass)->getTableName();
-        $relatedTable  = (new $this->relatedClass)->getTableName();
-        $parentTable   = $this->parent::getTableName();
-        $parentKeyVal  = $this->parent->{$this->localKey};
-
-        $sql = "SELECT {$relatedTable}.* FROM {$relatedTable}
-                INNER JOIN {$throughTable}
-                    ON {$throughTable}.{$this->secondLocalKey} = {$relatedTable}.{$this->secondKey}
-                WHERE {$throughTable}.{$this->firstKey} = :parentKey";
-
-        $pdo  = $this->parent::getPdo();
-        $stmt = $pdo->prepare($sql);
-        $stmt->execute([':parentKey' => $parentKeyVal]);
-        $rows = $stmt->fetchAll(\PDO::FETCH_ASSOC);
-
-        return array_map(fn($row) => ($this->relatedClass)::hydrate($row), $rows);
+        string $localKey = 'id',
+        protected string $secondLocalKey = 'id',
+    ) {
+        parent::__construct($parent, $relatedClass, $secondKey, $localKey);
     }
 
-    public function match(array $models): array
+    public function getRelationResults(array $models): array
     {
+        $parentIds = array_values(array_unique(array_filter(
+            array_map(fn($m) => $m->{$this->localKey} ?? null, $models),
+            fn($v) => $v !== null
+        )));
+        if (empty($parentIds)) {
+            return [];
+        }
+
+        $throughRows = $this->throughClass::query()->whereIn($this->firstKey, $parentIds)->get();
+        if (empty($throughRows)) {
+            return [];
+        }
+
+        // through id → parent id
+        $throughToParent = [];
+        foreach ($throughRows as $row) {
+            $throughToParent[$row->{$this->secondLocalKey}] = $row->{$this->firstKey};
+        }
+
+        $results = $this->relatedClass::query()
+            ->whereIn($this->secondKey, array_keys($throughToParent))
+            ->get();
+
+        foreach ($results as $result) {
+            $result->__through_parent_id = $throughToParent[$result->{$this->secondKey}] ?? null;
+        }
+
+        return $results;
+    }
+
+    public function match(array $models, array $results, string $relationName): array
+    {
+        $grouped = [];
+        foreach ($results as $result) {
+            $grouped[$result->__through_parent_id][] = $result;
+            unset($result->__through_parent_id);
+        }
+
+        foreach ($models as $model) {
+            $model->{$relationName} = $this->pick($grouped[$model->{$this->localKey} ?? null] ?? []);
+        }
+
         return $models;
+    }
+
+    /** HasManyThrough devuelve la lista; HasOneThrough el primer elemento. */
+    protected function pick(array $items): mixed
+    {
+        return $items;
     }
 }

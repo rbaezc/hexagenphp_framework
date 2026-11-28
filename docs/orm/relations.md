@@ -45,37 +45,36 @@ class Airline extends Model
 
 ## Eager loading
 
+Relations are loaded with `with()` — one extra `WHERE IN` query per relation, never N+1.
+
 ```php
-// 2 queries total (not N+1)
-$airlines = Airline::query()->with('flights', 'country')->get();
+$airlines = Airline::query()->with(['flights', 'country'])->get();
 
 foreach ($airlines as $airline) {
-    echo $airline->country->name;
-    foreach ($airline->flights as $flight) {
+    echo $airline->country->name;          // BelongsTo / HasOne → model or null
+    foreach ($airline->flights as $flight) { // HasMany / BelongsToMany / *Through / MorphMany → array
         echo $flight->origin . ' → ' . $flight->destination;
     }
 }
+
+// Nested relations with dot notation
+$countries = Country::query()->with('airlines.flights')->get();
 ```
 
-## Eager loading with constraints
+::: warning Pass several relations as an array
+`with('flights', 'country')` only loads `flights`. Use `with(['flights', 'country'])`.
+:::
+
+::: warning Not supported yet
+- **Lazy loading:** `$flight->airline` is only set after `with('airline')`. There is no `$model->load()`.
+- **Eager-loading constraints:** `with(['flights' => fn ($q) => ...])` is accepted but the closure is currently ignored.
+:::
+
+## Many-to-many: attach / detach
 
 ```php
-$airlines = Airline::query()->with([
-    'flights' => fn($q) => $q->where('class', 'business')->orderBy('price'),
-    'country' => fn($q) => $q->select(['id', 'name', 'code']),
-])->get();
-```
-
-## Accessing relations
-
-```php
-$flight = Flight::findOrFail(1);
-
-// Access lazy (runs a query each time)
-$airline = $flight->airline;
-
-// Pre-load for a single model
-$flight->load('airline', 'passengers');
+$airline->passengers()->attach($airline->id, $passenger->id); // duplicates are ignored
+$airline->passengers()->detach($airline->id, $passenger->id);
 ```
 
 ## Polymorphic relations
@@ -86,6 +85,7 @@ class Comment extends Model
 {
     public function commentable(): MorphTo
     {
+        // Columns default to the method name: commentable_type / commentable_id
         return $this->morphTo();
     }
 }
@@ -99,5 +99,8 @@ class Post extends Model
 }
 
 // Usage
-$comments = Post::find(1)->comments()->with('author')->get();
+$posts    = Post::query()->with('comments')->get();      // $post->comments → array
+$comments = Comment::query()->with('commentable')->get(); // $comment->commentable → Post|Flight|null
 ```
+
+`*_type` stores the owner's fully qualified class name. Only subclasses of `Model` are loaded, so a tampered `*_type` value can't instantiate arbitrary classes.

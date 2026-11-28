@@ -128,14 +128,14 @@ trait HasCasts
         }
 
         // Remove internal trait properties
-        unset($data['casts'], $data['hidden'], $data['visible'], $data['appends']);
+        unset($data['casts'], $data['hidden'], $data['visible'], $data['appends'], $data['storedAttributes']);
 
         return $data;
     }
 
     public function toJson(int $flags = 0): string
     {
-        return json_encode($this->toArray(), $flags);
+        return json_encode($this->toArray(), $flags | JSON_UNESCAPED_UNICODE);
     }
 
     public function makeHidden(array|string $attributes): static

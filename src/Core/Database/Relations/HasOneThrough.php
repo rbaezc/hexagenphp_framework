@@ -1,13 +1,10 @@
 <?php
 namespace HexaGen\Core\Database\Relations;
 
-use HexaGen\Core\Database\Model;
-
 class HasOneThrough extends HasManyThrough
 {
-    public function getRelationResults(): ?Model
+    protected function pick(array $items): mixed
     {
-        $results = parent::getRelationResults();
-        return $results[0] ?? null;
+        return $items[0] ?? null;
     }
 }

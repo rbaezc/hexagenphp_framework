@@ -5,6 +5,8 @@ use HexaGen\Core\Database\Grammar;
 
 use HexaGen\Core\Config;
 use HexaGen\Core\Database\DatabaseConnection;
+use HexaGen\Core\Queue\Drivers\DatabaseQueue;
+use HexaGen\Core\Queue\JobPayload;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
@@ -51,13 +53,25 @@ class QueueFailedCommand extends Command
 
     private function retry(int $id, \PDO $pdo, string $table, SymfonyStyle $io): void
     {
-        $row = $pdo->prepare("SELECT * FROM " . Grammar::wrapFor($pdo, $table) . " WHERE id = :id")->execute([':id' => $id]);
+        $stmt = $pdo->prepare("SELECT * FROM " . Grammar::wrapFor($pdo, $table) . " WHERE id = :id");
+        $stmt->execute([':id' => $id]);
+        $row = $stmt->fetch(\PDO::FETCH_ASSOC);
         if (!$row) {
             $io->error("Job #$id no encontrado.");
             return;
         }
+
+        try {
+            $job = JobPayload::decode((string) $row['payload']);
+        } catch (\Throwable $e) {
+            $io->error("Job #$id no se puede reintentar: " . $e->getMessage());
+            return;
+        }
+
+        $job->onQueue((string) $row['queue']);
+        (new DatabaseQueue($pdo))->push($job);
         $pdo->prepare("DELETE FROM " . Grammar::wrapFor($pdo, $table) . " WHERE id = :id")->execute([':id' => $id]);
-        $io->success("Job #$id movido de vuelta a la cola para reintento.");
+        $io->success("Job #$id movido de vuelta a la cola [{$row['queue']}] para reintento.");
     }
 
     private function flush(\PDO $pdo, string $table, SymfonyStyle $io): void

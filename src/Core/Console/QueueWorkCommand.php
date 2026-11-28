@@ -3,6 +3,7 @@ namespace HexaGen\Core\Console;
 
 use HexaGen\Core\Log\Logger;
 use HexaGen\Core\Queue\Drivers\DatabaseQueue;
+use HexaGen\Core\Queue\JobPayload;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
@@ -50,13 +51,10 @@ class QueueWorkCommand extends Command
                 continue;
             }
 
+            $job = null; // nunca reutilizar el job de la iteración anterior
+
             try {
-                $job = unserialize($row['payload']);
-
-                if (!$job instanceof \HexaGen\Core\Queue\Job) {
-                    throw new \RuntimeException('Payload inválido en el job #' . $row['id']);
-                }
-
+                $job = JobPayload::decode((string) $row['payload']);
                 $job->handle();
                 $db->delete((int)$row['id']);
                 $io->success('Job procesado: ' . get_class($job));
@@ -70,12 +68,13 @@ class QueueWorkCommand extends Command
                     'attempts' => $attempts,
                 ]);
 
-                if ($attempts >= $maxTries) {
-                    $db->delete((int)$row['id']);
-                    if (isset($job)) {
+                // attempts ya incluye el intento actual (pop() lo incrementa al reservar).
+                if ($attempts >= $maxTries || $job === null) {
+                    $db->fail((int)$row['id'], $e->getMessage());
+                    if ($job !== null) {
                         $job->failed($e);
                     }
-                    $io->error("Job #{$row['id']} descartado tras $maxTries intentos.");
+                    $io->error("Job #{$row['id']} movido a failed_jobs tras $attempts intento(s).");
                 } else {
                     $db->release((int)$row['id'], delay: 10 * $attempts);
                 }

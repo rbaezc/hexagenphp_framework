@@ -1,40 +1,65 @@
 <?php
 namespace HexaGen\Core\Database\Relations;
 
-use HexaGen\Core\Database\Grammar;
-
 use HexaGen\Core\Database\Model;
 
+/**
+ * Relación polimórfica uno-a-muchos (eager loading con 1 consulta IN).
+ *
+ *   $this->morphMany(Comment::class, 'commentable');
+ *   → comments.commentable_type = Post::class AND comments.commentable_id IN (...)
+ */
 class MorphMany extends Relation
 {
+    protected string $typeColumn;
+
     public function __construct(
-        protected Model $parent,
-        protected string $relatedClass,
+        Model $parent,
+        string $relatedClass,
         protected string $morphName,
-        protected string $localKey = 'id'
-    ) {}
-
-    public function getRelationResults(): array
-    {
-        $relatedTable = (new $this->relatedClass)->getTableName();
-        $typeColumn   = $this->morphName . '_type';
-        $idColumn     = $this->morphName . '_id';
-        $parentType   = static::class === MorphMany::class
-            ? get_class($this->parent)
-            : get_class($this->parent);
-        $parentId     = $this->parent->{$this->localKey};
-
-        $pdo  = $this->parent::getPdo();
-        $sql  = "SELECT * FROM " . Grammar::wrapFor($pdo, $relatedTable) . " WHERE " . Grammar::wrapFor($pdo, $typeColumn) . " = :type AND " . Grammar::wrapFor($pdo, $idColumn) . " = :id";
-        $stmt = $pdo->prepare($sql);
-        $stmt->execute([':type' => get_class($this->parent), ':id' => $parentId]);
-        $rows = $stmt->fetchAll(\PDO::FETCH_ASSOC);
-
-        return array_map(fn($row) => ($this->relatedClass)::hydrate($row), $rows);
+        string $localKey = 'id',
+    ) {
+        $this->typeColumn = $morphName . '_type';
+        parent::__construct($parent, $relatedClass, $morphName . '_id', $localKey);
     }
 
-    public function match(array $models): array
+    public function getRelationResults(array $models): array
     {
+        if (empty($models)) {
+            return [];
+        }
+
+        $ids = array_values(array_unique(array_filter(
+            array_map(fn($m) => $m->{$this->localKey} ?? null, $models),
+            fn($v) => $v !== null
+        )));
+        if (empty($ids)) {
+            return [];
+        }
+
+        return $this->relatedClass::query()
+            ->where($this->typeColumn, get_class($models[0]))
+            ->whereIn($this->foreignKey, $ids)
+            ->get();
+    }
+
+    public function match(array $models, array $results, string $relationName): array
+    {
+        $grouped = [];
+        foreach ($results as $result) {
+            $grouped[$result->{$this->foreignKey}][] = $result;
+        }
+
+        foreach ($models as $model) {
+            $model->{$relationName} = $this->pick($grouped[$model->{$this->localKey} ?? null] ?? []);
+        }
+
         return $models;
+    }
+
+    /** MorphMany devuelve la lista; MorphOne el primer elemento. */
+    protected function pick(array $items): mixed
+    {
+        return $items;
     }
 }

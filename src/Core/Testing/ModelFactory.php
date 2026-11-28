@@ -81,7 +81,7 @@ abstract class ModelFactory
         return $this->count === 1 ? $results[0] : $results;
     }
 
-    public function raw(): array|array[]
+    public function raw(): array
     {
         $results = array_map(fn() => $this->buildRaw(), range(1, $this->count));
         return $this->count === 1 ? $results[0] : $results;
