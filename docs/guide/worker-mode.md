@@ -32,10 +32,10 @@ if (function_exists('frankenphp_handle_request')) {
 
 | Component | Cached | Safe because |
 |---|---|---|
-| `UrlMatcher` | ✅ Yes | Route definitions don't change at runtime |
-| `ReflectionMethod` / `ReflectionClass` | ✅ Yes | Class structure is immutable |
-| Middleware instances | ✅ Yes | Middlewares are stateless |
-| DI Container | ✅ Yes | Bindings are immutable after boot |
+| `UrlMatcher` | Yes | Route definitions don't change at runtime |
+| `ReflectionMethod` / `ReflectionClass` | Yes | Class structure is immutable |
+| Middleware instances | Yes | Middlewares are stateless |
+| DI Container | Yes | Bindings are immutable after boot |
 
 ## What gets reset on every request
 
