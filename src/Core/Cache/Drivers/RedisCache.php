@@ -1,6 +1,7 @@
 <?php
 namespace HexaGen\Core\Cache\Drivers;
 
+use HexaGen\Core\Cache\CachePayload;
 use Predis\Client;
 
 /**
@@ -28,12 +29,18 @@ class RedisCache
         if ($value === null) {
             return $default;
         }
-        return unserialize($value);
+        // increment() guarda enteros en crudo (INCRBY).
+        if (preg_match('/^-?\d+$/', $value)) {
+            return (int) $value;
+        }
+        // Solo se aceptan valores firmados (CachePayload); el resto es un fallo de caché.
+        [$found, $decoded] = CachePayload::decode($value);
+        return $found ? $decoded : $default;
     }
 
     public function set(string $key, mixed $value, ?int $ttl = null): bool
     {
-        $serialized = serialize($value);
+        $serialized = CachePayload::encode($value);
         if ($ttl !== null) {
             return $this->redis->setex($key, $ttl, $serialized) == 'OK';
         }

@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   phpunit:
-    name: PHP ${{ matrix.php }} · SQLite + PostgreSQL + MySQL
+    name: PHP ${{ matrix.php }} · SQLite + PostgreSQL + MySQL + MariaDB
     runs-on: ubuntu-latest
 
     strategy:
@@ -49,6 +49,18 @@ jobs:
           --health-interval 5s
           --health-timeout 5s
           --health-retries 20
+      mariadb:
+        image: mariadb:11.4
+        env:
+          MARIADB_ROOT_PASSWORD: mariadb
+          MARIADB_DATABASE: hexagen_test
+        ports:
+          - 3307:3306
+        options: >-
+          --health-cmd "healthcheck.sh --connect --innodb_initialized"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
 
     steps:
       - uses: actions/checkout@v4
@@ -75,7 +87,7 @@ jobs:
         run: composer install --no-interaction --no-progress --prefer-dist
 
       # Incluye Tests\Smoke\AllClassesLoadTest: compila y carga cada clase de src/.
-      - name: PHPUnit (SQLite + PostgreSQL + MySQL)
+      - name: PHPUnit (SQLite + PostgreSQL + MySQL + MariaDB)
         env:
           HEXAGEN_TEST_PGSQL: host=127.0.0.1;port=5432;dbname=hexagen_test
           HEXAGEN_TEST_PGSQL_USER: postgres
@@ -83,6 +95,9 @@ jobs:
           HEXAGEN_TEST_MYSQL: host=127.0.0.1;port=3306;dbname=hexagen_test;charset=utf8mb4
           HEXAGEN_TEST_MYSQL_USER: root
           HEXAGEN_TEST_MYSQL_PASSWORD: mysql
+          HEXAGEN_TEST_MARIADB: host=127.0.0.1;port=3307;dbname=hexagen_test;charset=utf8mb4
+          HEXAGEN_TEST_MARIADB_USER: root
+          HEXAGEN_TEST_MARIADB_PASSWORD: mariadb
         run: vendor/bin/phpunit --display-deprecations --display-warnings --fail-on-skipped
 
   audit:

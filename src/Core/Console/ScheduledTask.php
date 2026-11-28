@@ -55,25 +55,48 @@ class ScheduledTask
     {
         $now ??= new \DateTimeImmutable();
         [$min, $hour, $day, $month, $weekday] = explode(' ', $this->expression);
-        return $this->matchesCronField($min, (int)$now->format('i'))
-            && $this->matchesCronField($hour, (int)$now->format('H'))
-            && $this->matchesCronField($day, (int)$now->format('d'))
-            && $this->matchesCronField($month, (int)$now->format('m'))
-            && $this->matchesCronField($weekday, (int)$now->format('w'));
+        $weekdayNow = (int)$now->format('w');
+        return $this->matchesCronField($min, (int)$now->format('i'), 0, 59)
+            && $this->matchesCronField($hour, (int)$now->format('H'), 0, 23)
+            && $this->matchesCronField($day, (int)$now->format('d'), 1, 31)
+            && $this->matchesCronField($month, (int)$now->format('m'), 1, 12)
+            // 0 y 7 son domingo.
+            && ($this->matchesCronField($weekday, $weekdayNow, 0, 7)
+                || ($weekdayNow === 0 && $this->matchesCronField($weekday, 7, 0, 7)));
     }
 
-    private function matchesCronField(string $field, int $value): bool
+    /**
+     * Un campo cron: lista separada por comas de "*", "N", "A-B", con paso
+     * opcional "/S" ("*\/15", "0-30/10", "5/10" = desde 5 cada 10).
+     */
+    private function matchesCronField(string $field, int $value, int $min, int $max): bool
     {
-        if ($field === '*') {
-            return true;
+        foreach (explode(',', $field) as $part) {
+            $step = 1;
+            if (str_contains($part, '/')) {
+                [$part, $stepText] = explode('/', $part, 2);
+                $step = (int)$stepText;
+                if ($step < 1) {
+                    throw new \InvalidArgumentException("Paso cron inválido en '{$field}'.");
+                }
+            }
+
+            if ($part === '*') {
+                [$from, $to] = [$min, $max];
+            } elseif (str_contains($part, '-')) {
+                [$from, $to] = array_map('intval', explode('-', $part, 2));
+            } elseif (is_numeric($part)) {
+                $from = (int)$part;
+                // "5/10" recorre desde 5 hasta el máximo; "5" solo es 5.
+                $to = $step > 1 ? $max : $from;
+            } else {
+                throw new \InvalidArgumentException("Campo cron inválido: '{$field}'.");
+            }
+
+            if ($value >= $from && $value <= $to && ($value - $from) % $step === 0) {
+                return true;
+            }
         }
-        if (str_contains($field, '/')) {
-            [, $step] = explode('/', $field);
-            return $value % (int)$step === 0;
-        }
-        if (str_contains($field, ',')) {
-            return in_array($value, array_map('intval', explode(',', $field)), true);
-        }
-        return (int)$field === $value;
+        return false;
     }
 }

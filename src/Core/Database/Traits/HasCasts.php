@@ -81,7 +81,7 @@ trait HasCasts
 
     protected function encryptCast(mixed $value): string
     {
-        $key   = base64_decode((string) getenv('APP_KEY'));
+        $key   = \HexaGen\Core\Security\AppKey::encryptionKey();
         $iv    = random_bytes(12);
         $tag   = '';
         $enc   = openssl_encrypt((string) $value, 'aes-256-gcm', $key, OPENSSL_RAW_DATA, $iv, $tag);
@@ -90,12 +90,22 @@ trait HasCasts
 
     protected function decryptCast(string $value): string
     {
-        $key  = base64_decode((string) getenv('APP_KEY'));
         $raw  = base64_decode($value);
         $iv   = substr($raw, 0, 12);
         $tag  = substr($raw, 12, 16);
         $enc  = substr($raw, 28);
-        return (string) openssl_decrypt($enc, 'aes-256-gcm', $key, OPENSSL_RAW_DATA, $iv, $tag);
+
+        // GCM verifica la etiqueta: si la clave no corresponde devuelve false.
+        // Se prueba la clave actual y luego la de v2.1.x (base64_decode(APP_KEY)),
+        // para que los datos cifrados antes sigan legibles; cuando el valor cambia
+        // se guarda cifrado con la clave actual.
+        foreach ([\HexaGen\Core\Security\AppKey::encryptionKey(), \HexaGen\Core\Security\AppKey::legacyEncryptionKey()] as $key) {
+            $plain = openssl_decrypt($enc, 'aes-256-gcm', $key, OPENSSL_RAW_DATA, $iv, $tag);
+            if ($plain !== false) {
+                return $plain;
+            }
+        }
+        return '';
     }
 
     public function toArray(): array
