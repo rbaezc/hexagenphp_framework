@@ -41,6 +41,9 @@
     },
     "config": {
         "sort-packages": true,
-        "allow-plugins": {}
+        "allow-plugins": {},
+        "platform": {
+            "php": "8.3.0"
+        }
     }
 }
