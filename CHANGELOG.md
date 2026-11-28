@@ -1,5 +1,17 @@
 # Changelog
 
+## Sin publicar
+
+### Nuevo
+- `QueryBuilder::whereLike()`, `orWhereLike()` y `whereNotLike()`: LIKE con el mismo resultado en todos los motores. Por defecto no distingue mayúsculas (`ILIKE` en PostgreSQL); con `caseSensitive: true` usa `LIKE` / `LIKE BINARY` / `GLOB`. Antes no había forma portable: `where($col, $p, 'LIKE')` distingue mayúsculas solo en PostgreSQL y `ILIKE` no estaba permitido como operador.
+
+### Corregido
+- `make:slice` creaba la tabla con SQL de SQLite (`AUTOINCREMENT`) y fallaba en silencio en MySQL y PostgreSQL. Ahora usa el Schema Builder y avisa si no pudo crearla.
+- Documentación del Query Builder: `where()` recibe `(columna, valor, operador)`, `whereBetween()` recibe `(columna, min, max)`, `whereRaw()` usa marcadores con nombre, `pluck()` acepta una sola columna y el paginador expone `hasMore()`.
+
+### Pruebas y CI
+- Los tests de base de datos también corren contra MySQL (`*MysqlTest`, con `HEXAGEN_TEST_MYSQL`); el workflow añade un servicio MySQL 8.4.
+
 ## v2.1.1 — 2026-11-27
 
 ### Seguridad

@@ -158,25 +158,33 @@ PHP;
             // Validate identifier before using in DDL (only alphanumeric + underscore allowed)
             if (!preg_match('/^[a-zA-Z_][a-zA-Z0-9_]*$/', $tableName)) {
                 $io->warning("Nombre de tabla inválido '$tableName'. Se omite la creación automática de tabla.");
-            } else {
-                // Use prepared statement for the SELECT check
-                $stmt = $pdo->prepare("SELECT name FROM sqlite_master WHERE type='table' AND name=:name");
-                $stmt->execute([':name' => $tableName]);
-                if (!$stmt->fetch()) {
-                    // DDL cannot use prepared statements, but identifier is validated above
-                    $pdo->exec("CREATE TABLE `$tableName` (
-                        id INTEGER PRIMARY KEY AUTOINCREMENT,
-                        name TEXT NOT NULL,
-                        created_at TEXT NOT NULL
-                    )");
-                    $io->info("Base de datos SQLite: Creada la tabla '$tableName' para el Slice.");
-                }
+            } elseif (self::createTable($pdo, $tableName)) {
+                $driver = \HexaGen\Core\Database\Grammar::driver($pdo);
+                $io->info("Base de datos ($driver): creada la tabla '$tableName' para el Slice.");
             }
         } catch (\Throwable $e) {
-            // Ignore database connection issues (e.g. if DB is not SQLite or credentials not set yet)
+            $io->note('No se creó la tabla automáticamente (' . $e->getMessage() . '). Créala con una migración.');
         }
 
         $io->success(sprintf('Slice vertical "%s" generado exitosamente (Modelo singularizado como "%s").', $name, $modelName));
         return Command::SUCCESS;
+    }
+
+    /**
+     * Crea la tabla del Slice con el Schema Builder (SQLite, MySQL/MariaDB o
+     * PostgreSQL). Devuelve false si la tabla ya existía.
+     */
+    public static function createTable(\PDO $pdo, string $tableName): bool
+    {
+        $schema = new \HexaGen\Core\Database\Schema\Schema($pdo);
+        if ($schema->hasTable($tableName)) {
+            return false;
+        }
+        $schema->create($tableName, function (\HexaGen\Core\Database\Schema\Blueprint $table) {
+            $table->id();
+            $table->string('name');
+            $table->timestamp('created_at');
+        });
+        return true;
     }
 }

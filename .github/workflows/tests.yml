@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   phpunit:
-    name: PHP ${{ matrix.php }} · SQLite + PostgreSQL
+    name: PHP ${{ matrix.php }} · SQLite + PostgreSQL + MySQL
     runs-on: ubuntu-latest
 
     strategy:
@@ -37,6 +37,18 @@ jobs:
           --health-interval 5s
           --health-timeout 5s
           --health-retries 10
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: mysql
+          MYSQL_DATABASE: hexagen_test
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd "mysqladmin ping -h 127.0.0.1 -pmysql --silent"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
 
     steps:
       - uses: actions/checkout@v4
@@ -44,7 +56,7 @@ jobs:
       - uses: shivammathur/setup-php@v2
         with:
           php-version: ${{ matrix.php }}
-          extensions: pdo, pdo_sqlite, pdo_pgsql, mbstring, openssl, intl
+          extensions: pdo, pdo_sqlite, pdo_pgsql, pdo_mysql, mbstring, openssl, intl
           ini-values: zend.assertions=1, error_reporting=-1
           coverage: none
           tools: composer:v2
@@ -63,11 +75,14 @@ jobs:
         run: composer install --no-interaction --no-progress --prefer-dist
 
       # Incluye Tests\Smoke\AllClassesLoadTest: compila y carga cada clase de src/.
-      - name: PHPUnit (SQLite + PostgreSQL)
+      - name: PHPUnit (SQLite + PostgreSQL + MySQL)
         env:
           HEXAGEN_TEST_PGSQL: host=127.0.0.1;port=5432;dbname=hexagen_test
           HEXAGEN_TEST_PGSQL_USER: postgres
           HEXAGEN_TEST_PGSQL_PASSWORD: postgres
+          HEXAGEN_TEST_MYSQL: host=127.0.0.1;port=3306;dbname=hexagen_test;charset=utf8mb4
+          HEXAGEN_TEST_MYSQL_USER: root
+          HEXAGEN_TEST_MYSQL_PASSWORD: mysql
         run: vendor/bin/phpunit --display-deprecations --display-warnings --fail-on-skipped
 
   audit:
