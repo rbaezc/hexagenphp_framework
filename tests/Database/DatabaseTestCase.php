@@ -9,11 +9,14 @@ use PHPUnit\Framework\TestCase;
 /**
  * Base para tests que corren contra varios motores.
  *
- * Por defecto usa SQLite en memoria. Las subclases *PostgresTest cambian
- * $driver a 'pgsql' y se omiten si no hay servidor configurado:
+ * Por defecto usa SQLite en memoria. Las subclases *PostgresTest y *MysqlTest
+ * cambian $driver a 'pgsql' o 'mysql' y se omiten si no hay servidor configurado:
  *
  *   HEXAGEN_TEST_PGSQL="host=127.0.0.1;port=5432;dbname=hexagen_test"
  *   HEXAGEN_TEST_PGSQL_USER=postgres HEXAGEN_TEST_PGSQL_PASSWORD=secreto
+ *
+ *   HEXAGEN_TEST_MYSQL="host=127.0.0.1;port=3306;dbname=hexagen_test;charset=utf8mb4"
+ *   HEXAGEN_TEST_MYSQL_USER=root HEXAGEN_TEST_MYSQL_PASSWORD=secreto
  */
 abstract class DatabaseTestCase extends TestCase
 {
@@ -53,15 +56,17 @@ abstract class DatabaseTestCase extends TestCase
             \PDO::ATTR_DEFAULT_FETCH_MODE => \PDO::FETCH_ASSOC,
         ];
 
-        if (static::$driver === 'pgsql') {
-            $dsn = getenv('HEXAGEN_TEST_PGSQL');
+        $servers = ['pgsql' => ['HEXAGEN_TEST_PGSQL', 'PostgreSQL'], 'mysql' => ['HEXAGEN_TEST_MYSQL', 'MySQL']];
+        if (isset($servers[static::$driver])) {
+            [$env, $label] = $servers[static::$driver];
+            $dsn = getenv($env);
             if (!$dsn) {
-                static::markTestSkipped('Define HEXAGEN_TEST_PGSQL para probar contra PostgreSQL.');
+                static::markTestSkipped("Define $env para probar contra $label.");
             }
             return new \PDO(
-                'pgsql:' . $dsn,
-                getenv('HEXAGEN_TEST_PGSQL_USER') ?: null,
-                getenv('HEXAGEN_TEST_PGSQL_PASSWORD') ?: null,
+                static::$driver . ':' . $dsn,
+                getenv($env . '_USER') ?: null,
+                getenv($env . '_PASSWORD') ?: null,
                 $options
             );
         }

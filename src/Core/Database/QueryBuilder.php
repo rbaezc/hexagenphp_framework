@@ -82,6 +82,48 @@ class QueryBuilder
         return $this->where($column, $value, $operator);
     }
 
+    /**
+     * LIKE con el mismo resultado en todos los motores. Por defecto no
+     * distingue mayúsculas: ILIKE en PostgreSQL, LIKE en MySQL y SQLite
+     * (en SQLite solo para letras ASCII). Con $caseSensitive = true usa
+     * LIKE en PostgreSQL, LIKE BINARY en MySQL y GLOB en SQLite.
+     * Comodines: % y _.
+     */
+    public function whereLike(string $column, string $pattern, bool $caseSensitive = false, bool $not = false): static
+    {
+        $this->driver ??= Grammar::driver($this->pdo);
+        $placeholder = ':wl_' . preg_replace('/\W/', '_', $column) . '_' . count($this->wheres);
+        $col = $this->quoteIdentifier($column);
+        $neg = $not ? 'NOT ' : '';
+
+        if ($this->driver === 'pgsql') {
+            $clause = $caseSensitive ? "$col {$neg}LIKE $placeholder" : "$col {$neg}ILIKE $placeholder";
+        } elseif (Grammar::usesBackticks($this->driver)) {
+            $clause = $caseSensitive ? "$col {$neg}LIKE BINARY $placeholder" : "$col {$neg}LIKE $placeholder";
+        } elseif ($caseSensitive) {
+            // SQLite: GLOB distingue mayúsculas; se traducen los comodines de LIKE.
+            $pattern = strtr($pattern, ['[' => '[[]', '*' => '[*]', '?' => '[?]', '%' => '*', '_' => '?']);
+            $clause  = "$col {$neg}GLOB $placeholder";
+        } else {
+            $clause = "$col {$neg}LIKE $placeholder";
+        }
+
+        $this->addWhereClause($clause);
+        $this->bindings[$placeholder] = $pattern;
+        return $this;
+    }
+
+    public function orWhereLike(string $column, string $pattern, bool $caseSensitive = false): static
+    {
+        $this->useOrForNext = true;
+        return $this->whereLike($column, $pattern, $caseSensitive);
+    }
+
+    public function whereNotLike(string $column, string $pattern, bool $caseSensitive = false): static
+    {
+        return $this->whereLike($column, $pattern, $caseSensitive, true);
+    }
+
     public function whereNull(string $column): static
     {
         $this->addWhereClause($this->quoteIdentifier($column) . " IS NULL");

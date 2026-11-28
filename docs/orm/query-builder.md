@@ -13,16 +13,37 @@ Flight::query()->addSelect('airline_id')->get();
 ## Where clauses
 
 ```php
-->where('price', '<', 500)
+->where('price', 500, '<')            // where(column, value, operator)
 ->where('origin', 'MEX')              // defaults to =
 ->orWhere('class', 'business')
 ->whereIn('airline_id', [1, 2, 3])
 ->whereNotIn('status', ['cancelled'])
-->whereBetween('price', [100, 500])
-->whereRaw('YEAR(created_at) = ?', [2024])
+->whereBetween('price', 100, 500)
+->whereRaw('price * 1.16 < :max', [':max' => 600])  // use named placeholders, not ?
 ->whereNull('deleted_at')
 ->whereNotNull('published_at')
 ```
+
+### LIKE (portable)
+
+Use `whereLike()` instead of `where($col, $pattern, 'LIKE')`: plain `LIKE` is
+case-sensitive in PostgreSQL but not in MySQL, so the same query returns
+different rows depending on the engine.
+
+```php
+->whereLike('name', 'ana%')                 // case-insensitive on every engine
+->whereLike('code', 'MX-%', caseSensitive: true)
+->orWhereLike('email', '%@example.com')
+->whereNotLike('name', 'test%')
+```
+
+| Engine | default | `caseSensitive: true` |
+|---|---|---|
+| PostgreSQL | `ILIKE` | `LIKE` |
+| MySQL / MariaDB | `LIKE` (with a `_ci` collation) | `LIKE BINARY` |
+| SQLite | `LIKE` (ASCII letters only) | `GLOB` (wildcards translated) |
+
+Wildcards are `%` and `_`. Escaping them with `\` is not portable.
 
 ## Joins
 
@@ -67,14 +88,13 @@ $paginator->total();        // total records
 $paginator->perPage();
 $paginator->currentPage();
 $paginator->lastPage();
-$paginator->hasMorePages();
+$paginator->hasMore();
 ```
 
 ## Pluck
 
 ```php
 Flight::query()->pluck('destination');           // ['MAD', 'JFK', 'LHR']
-Flight::query()->pluck('price', 'destination');  // ['MAD' => 350, 'JFK' => 420]
 ```
 
 ## Lazy loading (cursor)
@@ -105,7 +125,7 @@ $id = Flight::query()->insertGetId(['origin' => 'MEX', 'destination' => 'MAD', '
 Flight::query()->where('status', 'pending')->update(['status' => 'active']);
 
 // Bulk delete
-Flight::query()->where('created_at', '<', '2023-01-01')->delete();
+Flight::query()->where('created_at', '2023-01-01', '<')->delete();
 
 // Truncate
 Flight::query()->truncate();
