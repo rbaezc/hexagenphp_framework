@@ -11,12 +11,18 @@ export default defineConfig({
     /^http:\/\/127\.0\.0\.1/,
   ],
 
+  appearance: 'dark',
+
   head: [
-    ['link', { rel: 'icon', href: '/favicon.ico' }],
+    ['link', { rel: 'icon', type: 'image/svg+xml', href: '/hexagenphp_framework/favicon.svg' }],
+    ['meta', { name: 'theme-color', content: '#0B0D12' }],
+    ['link', { rel: 'preconnect', href: 'https://fonts.googleapis.com' }],
+    ['link', { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: '' }],
+    ['link', { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap' }],
   ],
 
   themeConfig: {
-    logo: '/logo.svg',
+    logo: { light: '/logo-light.svg', dark: '/logo.svg', alt: 'HexaGen PHP' },
     siteTitle: 'HexaGen PHP',
 
     nav: [
@@ -25,9 +31,9 @@ export default defineConfig({
       { text: 'Features', link: '/features/routing' },
       { text: 'CLI', link: '/cli/' },
       {
-        text: 'v2.0.1',
+        text: 'v2.1.1',
         items: [
-          { text: 'Changelog', link: 'https://github.com/rbaezc/hexagenphp_framework/releases' },
+          { text: 'Changelog', link: 'https://github.com/rbaezc/hexagenphp_framework/blob/main/CHANGELOG.md' },
           { text: 'Packagist', link: 'https://packagist.org/packages/rbaezc/hexagenphp-framework' },
         ],
       },
@@ -125,7 +131,7 @@ export default defineConfig({
 
     footer: {
       message: 'Released under the MIT License.',
-      copyright: 'Copyright © 2024-present Raul Baez',
+      copyright: 'Copyright © 2025-present Raul Baez',
     },
 
     search: {

@@ -40,3 +40,7 @@ Thumbs.db
 
 # Caché de PHPUnit y archivos generados
 /var/
+
+# VitePress build output
+docs/.vitepress/dist/
+docs/.vitepress/cache/
