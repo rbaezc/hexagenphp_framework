@@ -3,6 +3,17 @@
     "description": "HexaGen PHP Framework - A lightweight, vertical slice framework optimized for FrankenPHP",
     "type": "project",
     "license": "MIT",
+    "keywords": ["framework", "php", "vertical-slice", "frankenphp", "orm", "active-record", "postgresql", "mysql", "mariadb", "sqlite"],
+    "homepage": "https://rbaezc.github.io/hexagenphp_framework/",
+    "authors": [
+        { "name": "Raul Baez", "homepage": "https://github.com/rbaezc" }
+    ],
+    "support": {
+        "issues": "https://github.com/rbaezc/hexagenphp_framework/issues",
+        "source": "https://github.com/rbaezc/hexagenphp_framework",
+        "docs": "https://rbaezc.github.io/hexagenphp_framework/",
+        "security": "https://github.com/rbaezc/hexagenphp_framework/security/policy"
+    },
     "require": {
         "php": ">=8.3",
         "symfony/console": "^7.0",

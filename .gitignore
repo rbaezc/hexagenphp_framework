@@ -38,9 +38,12 @@
 .DS_Store
 Thumbs.db
 
-# Caché de PHPUnit y archivos generados
+# PHPUnit cache and generated files
 /var/
 
 # VitePress build output
 docs/.vitepress/dist/
 docs/.vitepress/cache/
+
+# Docs dependencies
+docs/node_modules/
