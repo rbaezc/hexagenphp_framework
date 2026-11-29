@@ -28,11 +28,14 @@ namespace Tests\Console {
             mkdir($this->app . '/src/Slices', 0755, true);
             file_put_contents($this->app . '/composer.json', '{"autoload":{"psr-4":{"HexaGen\\\\":"src/"}}}');
             Application::setBasePath($this->app);
+            // Wide output so long lines (the protoc command) are not wrapped on narrow CI consoles.
+            putenv('COLUMNS=240');
         }
 
         protected function tearDown(): void
         {
             Application::setBasePath('');
+            putenv('COLUMNS');
             $it = new \RecursiveIteratorIterator(
                 new \RecursiveDirectoryIterator($this->app, \FilesystemIterator::SKIP_DOTS),
                 \RecursiveIteratorIterator::CHILD_FIRST,
