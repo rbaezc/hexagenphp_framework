@@ -1,0 +1,2 @@
+# Scripts and Dockerfiles run on Linux: keep LF on every platform.
+* text=auto eol=lf

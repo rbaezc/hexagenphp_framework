@@ -1,0 +1,49 @@
+name: Benchmarks
+
+# Manual only: a run takes about 20 minutes. Results go to the job summary and an artifact.
+on:
+  workflow_dispatch:
+    inputs:
+      rounds:
+        description: Rounds per endpoint (median is reported)
+        default: "3"
+      duration:
+        description: Measured time per endpoint and round
+        default: "30s"
+
+permissions:
+  contents: read
+
+jobs:
+  bench:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Run benchmarks
+        working-directory: bench
+        env:
+          ROUNDS: ${{ inputs.rounds }}
+          DURATION: ${{ inputs.duration }}
+          # Standard runners have 4 vCPUs: 2 for the app, 1 for PostgreSQL, 1 for wrk.
+          APP_CPUS: "2"
+          WORKERS: "2"
+          DB_CPUS: "1"
+          LOADER_CPUS: "1"
+          STAMP: github-${{ github.run_id }}
+        run: ./run.sh
+
+      - name: Publish summary
+        if: always()
+        run: |
+          if [ -f "bench/results/github-${{ github.run_id }}.md" ]; then
+            cat "bench/results/github-${{ github.run_id }}.md" >> "$GITHUB_STEP_SUMMARY"
+            echo "- Runner: $(nproc) vCPUs, $(free -g | awk '/Mem:/ {print $2}') GB RAM, $(lscpu | awk -F: '/Model name/ {gsub(/^ +/, "", $2); print $2}')" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bench-results-${{ github.run_id }}
+          path: bench/results/
