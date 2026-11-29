@@ -1,7 +1,7 @@
 <?php
 namespace HexaGen\Core\Events;
 
-/** Clase base para todos los eventos de la aplicación. */
+/** Base class for all application events. */
 abstract class Event
 {
     public readonly float $firedAt;

@@ -8,12 +8,12 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Protege rutas que requieren autenticación.
+ * Protects routes that require authentication.
  *
- * Por ruta (en Routes.php):
+ * Per route (in Routes.php):
  *   new Route('/perfil', [...], ['_middleware' => [AuthMiddleware::class]])
  *
- * Con guard específico:
+ * With a specific guard:
  *   new Route('/api/me', [...], ['_middleware' => ['auth:jwt']])
  */
 class AuthMiddleware implements MiddlewareInterface

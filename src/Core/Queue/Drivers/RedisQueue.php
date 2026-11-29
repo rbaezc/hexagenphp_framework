@@ -8,8 +8,8 @@ use HexaGen\Core\Queue\JobPayload;
 
 /**
  * Queue driver backed by Redis (BLPOP/RPUSH).
- * Alta concurrencia, sin polling a base de datos.
- * Configura en config/queue.php → drivers.redis
+ * High concurrency, no database polling.
+ * Configure it in config/queue.php → drivers.redis
  */
 class RedisQueue
 {

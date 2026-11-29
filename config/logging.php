@@ -2,8 +2,8 @@
 /**
  * Logging Configuration
  *
- * Define canales de log. El canal 'default' se usa cuando llamas log()->info(...).
- * Puedes apilar múltiples canales con el driver 'stack'.
+ * Defines log channels. The 'default' channel is used when you call log()->info(...).
+ * You can stack several channels with the 'stack' driver.
  *
  * Drivers disponibles: 'file', 'stderr', 'stack'
  */

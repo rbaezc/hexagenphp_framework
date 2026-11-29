@@ -12,8 +12,8 @@ class MakeTestCommand extends Command
     protected function configure(): void
     {
         $this->setName('make:test')
-             ->setDescription('Genera un TestCase de integración.')
-             ->addArgument('name', InputArgument::REQUIRED, 'Nombre del test (ej. ProductosTest)');
+             ->setDescription('Generates an integration TestCase.')
+             ->addArgument('name', InputArgument::REQUIRED, 'Test name (e.g. ProductsTest)');
     }
 
     protected function execute(InputInterface $input, OutputInterface $output): int
@@ -23,7 +23,7 @@ class MakeTestCommand extends Command
         $dir  = \HexaGen\Core\Application::basePath() . '/tests';
         if (!is_dir($dir)) mkdir($dir, 0755, true);
         $file = "$dir/$name.php";
-        if (file_exists($file)) { $io->error("$name ya existe."); return Command::FAILURE; }
+        if (file_exists($file)) { $io->error("$name already exists."); return Command::FAILURE; }
 
         file_put_contents($file, <<<PHP
         <?php

@@ -9,9 +9,9 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Verifica un permiso o rol antes de permitir el acceso a la ruta.
+ * Checks a permission or role before allowing access to the route.
  *
- * Por ruta (en Routes.php):
+ * Per route (in Routes.php):
  *   new Route('/admin', [...], ['_middleware' => [new AuthorizeMiddleware('admin')]])
  *   new Route('/posts/delete', [...], ['_middleware' => [new AuthorizeMiddleware('eliminar-post')]])
  */
@@ -28,7 +28,7 @@ class AuthorizeMiddleware implements MiddlewareInterface
         }
 
         if (Gate::denies($this->ability)) {
-            return new JsonResponse(['message' => "No autorizado para: {$this->ability}"], 403);
+            return new JsonResponse(['message' => "Not authorized to: {$this->ability}"], 403);
         }
 
         return $next($request);

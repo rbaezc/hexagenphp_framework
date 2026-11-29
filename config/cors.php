@@ -2,23 +2,23 @@
 /**
  * CORS Configuration
  *
- * Controla qué orígenes, métodos y headers pueden acceder a tu API.
- * Para cambios por entorno usa la variable CORS_ALLOWED_ORIGINS en tu .env.
+ * Controls which origins, methods and headers can access your API.
+ * For per-environment changes use CORS_ALLOWED_ORIGINS in your .env.
  */
 return [
 
     /*
     |--------------------------------------------------------------------------
-    | Orígenes permitidos
+    | Allowed origins
     |--------------------------------------------------------------------------
-    | Lista de orígenes que pueden hacer requests cross-origin.
-    | Usa ['*'] solo para APIs completamente públicas sin cookies/credentials.
+    | Origins that may make cross-origin requests.
+    | Use ['*'] only for fully public APIs without cookies/credentials.
     |
     | Ejemplos:
     |   ['https://miapp.com', 'https://admin.miapp.com']
     |   ['*']
     |
-    | El valor puede sobreescribirse vía la variable de entorno:
+    | The value can be overridden with the environment variable:
     |   CORS_ALLOWED_ORIGINS=https://miapp.com,https://admin.miapp.com
     */
     'allowed_origins' => array_filter(
@@ -27,14 +27,14 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Métodos HTTP permitidos
+    | Allowed HTTP methods
     |--------------------------------------------------------------------------
     */
     'allowed_methods' => ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
 
     /*
     |--------------------------------------------------------------------------
-    | Headers permitidos en la request
+    | Headers allowed in the request
     |--------------------------------------------------------------------------
     */
     'allowed_headers' => [
@@ -47,7 +47,7 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Headers expuestos al navegador en la response
+    | Headers exposed to the browser in the response
     |--------------------------------------------------------------------------
     */
     'exposed_headers' => [],
@@ -56,17 +56,17 @@ return [
     |--------------------------------------------------------------------------
     | Credentials (cookies, Authorization headers)
     |--------------------------------------------------------------------------
-    | Activa esto solo si tu frontend envía cookies o Authorization headers
-    | con credenciales. Con esto activo, allowed_origins NO puede ser ['*'].
+    | Enable this only if your frontend sends cookies or Authorization headers
+    | with credentials. With this on, allowed_origins can NOT be ['*'].
     */
     'allow_credentials' => false,
 
     /*
     |--------------------------------------------------------------------------
-    | Duración del caché de preflight (segundos)
+    | Preflight cache duration (seconds)
     |--------------------------------------------------------------------------
-    | Cuánto tiempo el navegador puede cachear la respuesta OPTIONS.
-    | 0 = sin caché. Valor recomendado en producción: 7200 (2 horas).
+    | How long the browser may cache the OPTIONS response.
+    | 0 = no cache. Recommended in production: 7200 (2 hours).
     */
     'max_age' => 0,
 

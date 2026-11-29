@@ -7,14 +7,14 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Crea un span automático por cada request HTTP.
- * Registra: método, ruta, status code, duración y trace_id.
+ * Creates a span automatically for every HTTP request.
+ * Records: method, route, status code, duration and trace_id.
  *
- * Se activa añadiéndolo como middleware global en index.php:
+ * Enable it by adding it as a global middleware in index.php:
  *   $kernel->addMiddleware(TelemetryMiddleware::class);
  *
- * O activando en config/telemetry.php → trace_requests: true
- * (el Kernel lo registra automáticamente en ese caso).
+ * Or by enabling trace_requests: true in config/telemetry.php
+ * (in that case the Kernel registers it automatically).
  */
 class TelemetryMiddleware implements MiddlewareInterface
 {

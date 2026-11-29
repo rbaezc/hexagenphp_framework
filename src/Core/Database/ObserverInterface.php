@@ -2,8 +2,8 @@
 namespace HexaGen\Core\Database;
 
 /**
- * Define los hooks del ciclo de vida de un modelo.
- * Implementa solo los métodos que necesites.
+ * Defines a model's lifecycle hooks.
+ * Implement only the methods you need.
  *
  * Registro:
  *   User::observe(UserObserver::class);

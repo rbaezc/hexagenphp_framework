@@ -13,10 +13,10 @@ class StartServerCommand extends Command
     {
         $this
             ->setName('server:start')
-            ->setDescription('Levanta FrankenPHP en modo Worker.')
-            ->addOption('host', null, InputOption::VALUE_OPTIONAL, 'El host en el que escuchar.', '127.0.0.1')
-            ->addOption('port', 'p', InputOption::VALUE_OPTIONAL, 'El puerto en el que escuchar.', '8080')
-            ->addOption('no-watch', null, InputOption::VALUE_NONE, 'Desactivar el hot-reloading (modo watch).');
+            ->setDescription('Starts FrankenPHP in worker mode.')
+            ->addOption('host', null, InputOption::VALUE_OPTIONAL, 'The host to listen on.', '127.0.0.1')
+            ->addOption('port', 'p', InputOption::VALUE_OPTIONAL, 'The port to listen on.', '8080')
+            ->addOption('no-watch', null, InputOption::VALUE_NONE, 'Disable hot reloading (watch mode).');
     }
 
     protected function execute(InputInterface $input, OutputInterface $output): int
@@ -44,38 +44,38 @@ class StartServerCommand extends Command
                 $frankenphpBin = trim($outputLines[0]);
             } else {
                 // Not found. Offer automatic download!
-                $io->warning('No se detectó el ejecutable de FrankenPHP en el proyecto ni en el PATH de tu sistema.');
-                $confirm = $io->confirm('¿Deseas descargar automáticamente la versión oficial de FrankenPHP para tu plataforma?', true);
+                $io->warning('The FrankenPHP executable was not found in the project or in your PATH.');
+                $confirm = $io->confirm('Download the official FrankenPHP build for your platform now?', true);
                 
                 if ($confirm) {
-                    $io->info('Iniciando descarga e instalación de FrankenPHP...');
+                    $io->info('Downloading and installing FrankenPHP...');
                     if ($isWindows) {
                         $installCmd = 'powershell -Command "$env:FRANKENPHP_INSTALL = \'' . $projectDir . '\'; irm https://frankenphp.dev/install.ps1 | iex"';
                     } else {
                         $installCmd = 'cd ' . escapeshellarg($projectDir) . ' && curl -L https://frankenphp.dev/install.sh | sh';
                     }
                     
-                    $io->text("Ejecutando script de instalación oficial...");
+                    $io->text("Running the official install script...");
                     passthru($installCmd, $installExitCode);
                     
                     if ($installExitCode === 0 && file_exists($frankenphpBin)) {
-                        $io->success('¡FrankenPHP se ha descargado y configurado exitosamente!');
+                        $io->success('FrankenPHP was downloaded and set up.');
                     } else {
-                        $io->error('La descarga falló o no se pudo guardar el archivo. Puedes descargarlo de forma manual desde https://frankenphp.dev');
+                        $io->error('The download failed or the file could not be saved. You can download it manually from https://frankenphp.dev');
                         return Command::FAILURE;
                     }
                 } else {
-                    $io->error('Para levantar el servidor en modo Worker, necesitas contar con FrankenPHP. Abortando.');
+                    $io->error('FrankenPHP is required to run the server in worker mode. Aborting.');
                     return Command::FAILURE;
                 }
             }
         }
 
         $io->title('HexaGen PHP Framework - Servidor de Desarrollo');
-        $io->text("Iniciando FrankenPHP en modo Worker...");
+        $io->text("Starting FrankenPHP in worker mode...");
         $io->text("Host: <info>http://$host:$port</info>");
         $io->text("Worker Script: <info>public/index.php</info>");
-        $io->text("Hot-Reloading (Watch): " . ($noWatch ? '<comment>Desactivado</comment>' : '<info>Activado (observando cambios en .php, .env)</info>'));
+        $io->text("Hot-Reloading (Watch): " . ($noWatch ? '<comment>Off</comment>' : '<info>On (watching .php and .env changes)</info>'));
         $io->newLine();
 
         $listen = "$host:$port";

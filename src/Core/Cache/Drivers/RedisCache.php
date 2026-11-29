@@ -6,7 +6,7 @@ use Predis\Client;
 
 /**
  * Cache driver backed by Redis via predis/predis.
- * Configura la conexión en config/cache.php → drivers.redis
+ * Configure the connection in config/cache.php → drivers.redis
  */
 class RedisCache
 {
@@ -29,11 +29,11 @@ class RedisCache
         if ($value === null) {
             return $default;
         }
-        // increment() guarda enteros en crudo (INCRBY).
+        // increment() stores raw integers (INCRBY).
         if (preg_match('/^-?\d+$/', $value)) {
             return (int) $value;
         }
-        // Solo se aceptan valores firmados (CachePayload); el resto es un fallo de caché.
+        // Only signed values (CachePayload) are accepted; anything else is a cache miss.
         [$found, $decoded] = CachePayload::decode($value);
         return $found ? $decoded : $default;
     }

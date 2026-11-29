@@ -2,20 +2,20 @@
 namespace HexaGen\Core\Queue;
 
 /**
- * Clase base para todos los jobs de la aplicación.
+ * Base class for all application jobs.
  *
- * Uso:
+ * Usage:
  *   class EnviarEmailJob extends Job {
  *       public function __construct(private string $to, private string $body) {}
  *
  *       public function handle(): void {
- *           // lógica de envío
+ *           // sending logic
  *       }
  *   }
  *
- *   // Despachar:
+ *   // Dispatch:
  *   dispatch(new EnviarEmailJob('user@example.com', 'Bienvenido'));
- *   // o en una cola específica:
+ *   // or on a specific queue:
  *   dispatch(new EnviarEmailJob(...))->onQueue('emails');
  */
 abstract class Job

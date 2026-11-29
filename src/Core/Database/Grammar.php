@@ -2,11 +2,11 @@
 namespace HexaGen\Core\Database;
 
 /**
- * Reglas de SQL que cambian según el motor.
+ * SQL rules that change with the database engine.
  *
- * MySQL/MariaDB citan identificadores con backticks; PostgreSQL y SQLite
- * con comillas dobles (estándar SQL). Todo SQL armado a mano en el núcleo
- * debe citar tablas y columnas con estos métodos.
+ * MySQL/MariaDB quote identifiers with backticks; PostgreSQL and SQLite
+ * with double quotes (standard SQL). All hand-written SQL in the core
+ * must quote tables and columns with these methods.
  */
 final class Grammar
 {
@@ -21,8 +21,8 @@ final class Grammar
     }
 
     /**
-     * Cita un identificador ("tabla", "tabla.columna" o "*").
-     * Elimina comillas incrustadas para impedir inyección por nombre de columna.
+     * Quotes an identifier ("table", "table.column" or "*").
+     * Strips embedded quotes to prevent injection through a column name.
      */
     public static function wrap(string $driver, string $identifier): string
     {
@@ -51,7 +51,7 @@ final class Grammar
         return implode(', ', array_map(static fn (string $c): string => self::wrap($driver, $c), $columns));
     }
 
-    /** Columna de clave primaria autoincremental para CREATE TABLE. */
+    /** Auto-increment primary key column for CREATE TABLE. */
     public static function autoIncrementId(string $driver, string $name = 'id'): string
     {
         $column = self::wrap($driver, $name);
@@ -63,13 +63,13 @@ final class Grammar
         };
     }
 
-    /** Tipo de fecha y hora para columnas escritas a mano. */
+    /** Date-time type for hand-written columns. */
     public static function dateTimeType(string $driver): string
     {
         return $driver === 'pgsql' ? 'TIMESTAMP' : 'DATETIME';
     }
 
-    /** INSERT que ignora duplicados, en la sintaxis de cada motor. */
+    /** INSERT that ignores duplicates, in each engine's syntax. */
     public static function insertIgnore(string $driver, string $table, array $columns): string
     {
         $cols         = self::columnList($driver, $columns);

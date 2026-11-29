@@ -4,8 +4,8 @@ namespace HexaGen\Core\Database;
 use Symfony\Component\HttpFoundation\JsonResponse;
 
 /**
- * Resultado de una consulta paginada.
- * Se serializa a JSON automáticamente con metadata estándar.
+ * Result of a paginated query.
+ * Serializes to JSON automatically with standard metadata.
  */
 class Paginator
 {

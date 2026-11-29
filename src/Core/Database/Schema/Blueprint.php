@@ -215,7 +215,7 @@ class Blueprint
             $colDefs[] = $this->columnToSql($col, $driver);
         }
 
-        // primary([...]) es una restricción de tabla: va dentro del CREATE TABLE.
+        // primary([...]) is a table constraint: it goes inside CREATE TABLE.
         foreach ($this->indexes as $idx) {
             if ($idx['type'] === 'primary') {
                 $colDefs[] = 'PRIMARY KEY (' . Grammar::columnList($driver, $idx['columns']) . ')';
@@ -291,7 +291,7 @@ class Blueprint
             $sql .= ' DEFAULT ' . $this->quoteDefault($col->default, $driver);
         }
 
-        // ENUM solo existe en MySQL; en los demás motores se valida con CHECK.
+        // ENUM only exists on MySQL; other engines validate with CHECK.
         if ($col->type === 'enum' && !empty($col->allowed) && !Grammar::usesBackticks($driver)) {
             $sql .= " CHECK ({$name} IN (" . $this->quotedList($col->allowed) . '))';
         }
@@ -354,7 +354,7 @@ class Blueprint
             'unique'  => ["CREATE UNIQUE INDEX {$name} ON {$table} ({$cols})"],
             'index'   => ["CREATE INDEX {$name} ON {$table} ({$cols})"],
             'primary' => $driver === 'sqlite'
-                ? throw new \LogicException('SQLite no permite agregar una PRIMARY KEY a una tabla existente; declárela en Schema::create().')
+                ? throw new \LogicException('SQLite cannot add a PRIMARY KEY to an existing table; declare it in Schema::create().')
                 : ["ALTER TABLE {$table} ADD PRIMARY KEY ({$cols})"],
             default   => [],
         };

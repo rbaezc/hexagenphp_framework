@@ -22,8 +22,8 @@ class FileCache
             return $default;
         }
 
-        // Solo se aceptan entradas firmadas (CachePayload): una entrada con otro
-        // formato o alterada se descarta como si no existiera.
+        // Only signed entries (CachePayload) are accepted: an entry in another
+        // format, or tampered with, is discarded as if it did not exist.
         [$found, $data] = CachePayload::decode((string) @file_get_contents($file));
         if (!$found || !is_array($data) || !array_key_exists('value', $data)) {
             @unlink($file);

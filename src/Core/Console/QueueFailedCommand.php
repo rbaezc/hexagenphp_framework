@@ -22,7 +22,7 @@ class QueueFailedCommand extends Command
             ->setName('queue:failed')
             ->setDescription('Muestra, reintenta o elimina jobs fallidos.')
             ->addArgument('action', InputArgument::OPTIONAL, 'list | retry <id> | flush', 'list')
-            ->addArgument('id', InputArgument::OPTIONAL, 'ID del job a reintentar');
+            ->addArgument('id', InputArgument::OPTIONAL, 'ID of the job to retry');
     }
 
     protected function execute(InputInterface $input, OutputInterface $output): int
@@ -45,7 +45,7 @@ class QueueFailedCommand extends Command
     {
         $rows = $pdo->query("SELECT id, queue, exception, failed_at FROM " . Grammar::wrapFor($pdo, $table) . " ORDER BY id DESC LIMIT 50")->fetchAll();
         if (!$rows) {
-            $io->success('No hay jobs fallidos.');
+            $io->success('There are no failed jobs.');
             return;
         }
         $io->table(['ID', 'Queue', 'Exception', 'Failed At'], $rows);
@@ -64,19 +64,19 @@ class QueueFailedCommand extends Command
         try {
             $job = JobPayload::decode((string) $row['payload']);
         } catch (\Throwable $e) {
-            $io->error("Job #$id no se puede reintentar: " . $e->getMessage());
+            $io->error("Job #$id cannot be retried: " . $e->getMessage());
             return;
         }
 
         $job->onQueue((string) $row['queue']);
         (new DatabaseQueue($pdo))->push($job);
         $pdo->prepare("DELETE FROM " . Grammar::wrapFor($pdo, $table) . " WHERE id = :id")->execute([':id' => $id]);
-        $io->success("Job #$id movido de vuelta a la cola [{$row['queue']}] para reintento.");
+        $io->success("Job #$id moved back to the [{$row['queue']}] queue for retry.");
     }
 
     private function flush(\PDO $pdo, string $table, SymfonyStyle $io): void
     {
         $pdo->exec("DELETE FROM " . Grammar::wrapFor($pdo, $table) . "");
-        $io->success('Todos los jobs fallidos eliminados.');
+        $io->success('All failed jobs deleted.');
     }
 }

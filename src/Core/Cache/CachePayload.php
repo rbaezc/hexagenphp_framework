@@ -4,14 +4,14 @@ namespace HexaGen\Core\Cache;
 use HexaGen\Core\Security\AppKey;
 
 /**
- * Serializa valores de caché con firma HMAC (APP_KEY).
+ * Serializes cache values with an HMAC signature (APP_KEY).
  *
- * Formato: "hgc1:<base64(serialize(valor))>:<hmac>"
+ * Format: "hgc1:<base64(serialize(value))>:<hmac>"
  *
- * unserialize() sobre datos que otro proceso pudo escribir (archivos en
- * var/cache, un Redis compartido) permite inyectar objetos PHP. Solo se
- * deserializan valores firmados por esta aplicación; cualquier otra cosa
- * (formato anterior, datos alterados) se trata como un fallo de caché.
+ * unserialize() on data another process could write (files in
+ * var/cache, a shared Redis) allows PHP object injection. Only values
+ * signed by this application are unserialized; anything else
+ * (the previous format, tampered data) is treated as a cache miss.
  */
 final class CachePayload
 {
@@ -25,7 +25,7 @@ final class CachePayload
     }
 
     /**
-     * @return array{0: bool, 1: mixed} [encontrado, valor]
+     * @return array{0: bool, 1: mixed} [found, value]
      */
     public static function decode(string $payload): array
     {
@@ -44,7 +44,7 @@ final class CachePayload
             return [false, null];
         }
 
-        // serialize(false) es el único payload legítimo que deserializa a false.
+        // serialize(false) is the only legitimate payload that unserializes to false.
         $value = unserialize($raw);
         if ($value === false && $raw !== serialize(false)) {
             return [false, null];

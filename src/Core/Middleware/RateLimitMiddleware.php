@@ -47,7 +47,7 @@ class RateLimitMiddleware implements MiddlewareInterface
 
         if ($attempts > $maxRequests) {
             return new JsonResponse(
-                ['message' => 'Demasiadas solicitudes. Intenta de nuevo más tarde.'],
+                ['message' => 'Too many requests. Please try again later.'],
                 429,
                 [
                     'X-RateLimit-Limit'     => $maxRequests,

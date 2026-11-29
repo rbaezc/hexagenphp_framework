@@ -4,15 +4,15 @@ namespace HexaGen\Core\Database\Relations;
 use HexaGen\Core\Database\Model;
 
 /**
- * Relación "a través de" un modelo intermedio (eager loading con 2 consultas IN).
+ * "Through" relation via an intermediate model (eager loading with 2 IN queries).
  *
  *   Country → Airline (airlines.country_id) → Flight (flights.airline_id)
  *   $this->hasManyThrough(Flight::class, Airline::class, 'country_id', 'airline_id');
  *
- * - firstKey:       columna del modelo intermedio que apunta al padre.
- * - secondKey:      columna del modelo final que apunta al intermedio.
- * - localKey:       clave del padre (por defecto id).
- * - secondLocalKey: clave del modelo intermedio (por defecto id).
+ * - firstKey:       intermediate model column pointing to the parent.
+ * - secondKey:      final model column pointing to the intermediate one.
+ * - localKey:       the parent's key (id by default).
+ * - secondLocalKey: the intermediate model's key (id by default).
  */
 class HasManyThrough extends Relation
 {
@@ -75,7 +75,7 @@ class HasManyThrough extends Relation
         return $models;
     }
 
-    /** HasManyThrough devuelve la lista; HasOneThrough el primer elemento. */
+    /** HasManyThrough returns the list; HasOneThrough the first item. */
     protected function pick(array $items): mixed
     {
         return $items;

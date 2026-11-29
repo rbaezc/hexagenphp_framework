@@ -4,7 +4,7 @@ namespace HexaGen\Core\Queue\Drivers;
 use HexaGen\Core\Queue\Job;
 use HexaGen\Core\Log\Logger;
 
-/** Ejecuta el job de forma inmediata en el mismo proceso. Ideal para desarrollo. */
+/** Runs the job immediately in the same process. Ideal for development. */
 class SyncQueue
 {
     public function push(Job $job): void

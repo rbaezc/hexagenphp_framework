@@ -2,8 +2,8 @@
 /**
  * Authentication Configuration
  *
- * Define guards y providers. El guard por defecto se usará cuando
- * llames a auth()->user() o al middleware AuthMiddleware.
+ * Defines guards and providers. The default guard is used when
+ * you call auth()->user() or use the AuthMiddleware.
  *
  * Guards disponibles: 'session', 'jwt'
  */
@@ -30,7 +30,7 @@ return [
     'providers' => [
 
         'users' => [
-            // Clase del modelo que implementa Authenticatable
+            // Model class that implements Authenticatable
             // 'model' => \HexaGen\Slices\Users\Domain\User::class,
             'model' => null,
         ],

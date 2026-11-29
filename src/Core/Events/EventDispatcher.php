@@ -2,20 +2,20 @@
 namespace HexaGen\Core\Events;
 
 /**
- * Event Bus — registra listeners y despacha eventos.
+ * Event Bus — registers listeners and dispatches events.
  *
- * Registrar un listener:
+ * Register a listener:
  *   EventDispatcher::listen(UserRegistered::class, SendWelcomeEmail::class);
  *   EventDispatcher::listen(UserRegistered::class, function(UserRegistered $e) { ... });
  *
- * Despachar un evento:
+ * Dispatch an event:
  *   EventDispatcher::dispatch(new UserRegistered($user));
- *   // o con el helper global:
+ *   // or with the global helper:
  *   event(new UserRegistered($user));
  *
- * Suscriptores (un objeto con múltiples listeners):
+ * Subscribers (one object with several listeners):
  *   EventDispatcher::subscribe(NotificationSubscriber::class);
- *   // El suscriptor debe implementar subscribe(EventDispatcher): void
+ *   // The subscriber must implement subscribe(EventDispatcher): void
  */
 class EventDispatcher
 {

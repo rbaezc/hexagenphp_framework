@@ -2,18 +2,18 @@
 /**
  * CSRF Configuration
  *
- * Protección contra Cross-Site Request Forgery para apps con formularios HTML.
- * Para APIs puras que usan JWT o API keys, desactiva CSRF o agrega tus rutas
- * a la lista 'except'.
+ * Cross-Site Request Forgery protection for apps with HTML forms.
+ * For pure APIs using JWT or API keys, disable CSRF or add your routes
+ * to the 'except' list.
  *
- * Para activar el middleware, agrega en public/index.php (antes de boot()):
+ * To enable the middleware, add in public/index.php (before boot()):
  *   $kernel->addMiddleware(\HexaGen\Core\Middleware\CsrfMiddleware::class);
  *
- * En tus templates Twig, incluye el token con:
- *   {{ csrf_field() }}         → campo hidden completo
- *   {{ csrf_token() }}         → solo el valor del token
+ * In your Twig templates, include the token with:
+ *   {{ csrf_field() }}         → full hidden field
+ *   {{ csrf_token() }}         → the token value only
  *
- * En requests AJAX, envía el header:
+ * In AJAX requests, send the header:
  *   X-CSRF-Token: <token>
  */
 return [
@@ -27,31 +27,31 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Nombre del campo en formularios HTML
+    | Field name in HTML forms
     |--------------------------------------------------------------------------
     */
     'token_name' => '_csrf_token',
 
     /*
     |--------------------------------------------------------------------------
-    | Nombre del header para requests AJAX / fetch
+    | Header name for AJAX / fetch requests
     |--------------------------------------------------------------------------
     */
     'header_name' => 'X-CSRF-Token',
 
     /*
     |--------------------------------------------------------------------------
-    | Métodos que requieren validación
+    | Methods that require validation
     |--------------------------------------------------------------------------
     */
     'methods' => ['POST', 'PUT', 'PATCH', 'DELETE'],
 
     /*
     |--------------------------------------------------------------------------
-    | Rutas excluidas de la validación CSRF
+    | Routes excluded from CSRF validation
     |--------------------------------------------------------------------------
-    | Usa patrones fnmatch. Agrega aquí tus endpoints de API que usan
-    | autenticación por token (JWT, API keys) en lugar de sesiones/cookies.
+    | Uses fnmatch patterns. Add your API endpoints that use
+    | token authentication (JWT, API keys) instead of sessions/cookies.
     |
     | Ejemplos:
     |   '/api/*'

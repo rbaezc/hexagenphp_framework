@@ -7,11 +7,19 @@
 - `Application::frameworkPath()` and `Application::slicesPath()`.
 - `hexaphp` is published as a Composer binary (`vendor/bin/hexaphp`).
 - Error pages fall back to the framework's views when the app has no `resources/views/errors/`.
+- **Validation messages come from `lang/`.** English by default, Spanish in `lang/es/validation.php`, and any language you add. The app's `lang/` files override the framework's key by key.
+
+### Changed
+- **English by default.** Validation messages, HTTP error messages (CSRF, rate limit, auth, invalid data), console output, generated code, `config/` comments and the rest of the source are now in English. Before, the defaults were Spanish.
 
 ### Fixed
+- `APP_LOCALE` and `APP_FALLBACK_LOCALE` were never applied: the Kernel now sets the translator locale at boot.
 - `make:model`, `make:controller`, `make:event`, `make:job`, `make:mail`, `make:middleware`, `make:notification`, `make:provider`, `make:request`, `make:resource` and `make:test` wrote their files one folder **above** the project. The default `Storage` root had the same problem.
 - `make:controller --slice` created `Controllers/` while `make:slice` and the gRPC router use `Controller/`.
 - `Scheduler::command()` ran `php` from `PATH` without quoting the script path; it now uses the running PHP binary and quotes both.
+
+### Upgrading
+- Validation messages are English now; set `APP_LOCALE=es` to keep them in Spanish. HTTP error messages (CSRF, rate limit, auth, invalid data) and console output are English only. If your tests or frontend compare the exact Spanish texts, update them or pass your own messages.
 
 ## v2.2.0 — 2026-11-29
 

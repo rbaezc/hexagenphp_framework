@@ -3,46 +3,46 @@
 
 require_once __DIR__ . '/../vendor/autoload.php';
 
-// 1. Inicializas el núcleo de tu Framework UNA SOLA VEZ
+// 1. Create the framework kernel ONCE
 $kernel = new HexaGen\Core\Kernel();
 
 // ── Providers ────────────────────────────────────────────────────────────────
-// Los providers en composer.json (extra.hexagen.providers) se cargan automáticamente.
-// Para agregar los tuyos:
+// Providers listed in composer.json (extra.hexagen.providers) load automatically.
+// To add your own:
 // $kernel->addProvider(\App\Providers\AuthServiceProvider::class);
 
 // ── Middlewares globales opcionales ──────────────────────────────────────────
-// CSRF: actívalo para apps con formularios HTML. Configura excepciones en config/csrf.php.
+// CSRF: enable it for apps with HTML forms. Configure exclusions in config/csrf.php.
 // $kernel->addMiddleware(\HexaGen\Core\Middleware\CsrfMiddleware::class);
 //
-// Para APIs puras con JWT/API keys no es necesario el CSRF.
-// Agrega tus rutas de API a 'except' en config/csrf.php en lugar de omitir el middleware.
+// Pure APIs with JWT/API keys do not need CSRF.
+// Add your API routes to 'except' in config/csrf.php instead of skipping the middleware.
 
 $kernel->boot();
 
-// 2. Definir la lógica de procesamiento de la petición
+// 2. Define how each request is handled
 $handler = static function () use ($kernel) {
-    // FrankenPHP te da la petición actual de forma nativa
+    // FrankenPHP provides the current request natively
     $request = Symfony\Component\HttpFoundation\Request::createFromGlobals();
     
     $response = $kernel->handle($request);
     
     $response->send();
     
-    // Limpieza rápida post-petición
+    // Quick per-request cleanup
     $kernel->terminate($request, $response);
 };
 
 if (function_exists('frankenphp_handle_request')) {
-    // 3. Este es el bucle mágico que mantiene a tu framework vivo en memoria
-    $maxRequests = 1000; // Reiniciar cada 1000 peticiones para evitar fugas de memoria
+    // 3. The worker loop that keeps the framework alive in memory
+    $maxRequests = 1000; // Restart every 1000 requests to avoid memory leaks
     $nbRequests = 0;
     
-    // frankenphp_handle_request recibe la función handler y la ejecuta por cada petición
+    // frankenphp_handle_request receives the handler and runs it for each request
     while (\frankenphp_handle_request($handler)) {
         $nbRequests++;
         
-        // Liberar ciclos de memoria para evitar fugas
+        // Free memory cycles to avoid leaks
         gc_collect_cycles();
         
         if ($nbRequests >= $maxRequests) {
@@ -50,6 +50,6 @@ if (function_exists('frankenphp_handle_request')) {
         }
     }
 } else {
-    // Fallback de desarrollo para servidores tradicionales o CLI
+    // Development fallback for traditional servers or CLI
     $handler();
 }

@@ -49,8 +49,19 @@ class Translator
         [$file, $item] = array_pad(explode('.', $key, 2), 2, null);
 
         if (!isset(static::$loaded[$locale][$file])) {
-            $path = \HexaGen\Core\Application::basePath() . "/lang/{$locale}/{$file}.php";
-            static::$loaded[$locale][$file] = file_exists($path) ? (require $path) : [];
+            // The framework's own lines first, then the app's lines on top of them.
+            $lines = [];
+            $roots = array_unique([
+                \HexaGen\Core\Application::frameworkPath(),
+                \HexaGen\Core\Application::basePath(),
+            ]);
+            foreach ($roots as $root) {
+                $path = "{$root}/lang/{$locale}/{$file}.php";
+                if (file_exists($path) && is_array($loaded = require $path)) {
+                    $lines = array_replace_recursive($lines, $loaded);
+                }
+            }
+            static::$loaded[$locale][$file] = $lines;
         }
 
         if ($item === null) {

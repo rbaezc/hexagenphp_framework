@@ -21,7 +21,7 @@ class JwtGuard
         $ttl    = Config::get('auth.guards.jwt.ttl', 3600);
 
         if (!$secret) {
-            throw new \RuntimeException('JWT_SECRET no está configurado en config/auth.php o en el entorno.');
+            throw new \RuntimeException('JWT_SECRET is not set in config/auth.php or in the environment.');
         }
 
         $payload = [

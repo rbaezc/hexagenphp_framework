@@ -7,7 +7,7 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 
-/** Solo permite el paso a usuarios NO autenticados (ej: rutas de login/registro). */
+/** Only lets unauthenticated users through (e.g. login/register routes). */
 class GuestMiddleware implements MiddlewareInterface
 {
     public function handle(Request $request, callable $next): Response
@@ -15,7 +15,7 @@ class GuestMiddleware implements MiddlewareInterface
         AuthManager::setRequest($request);
 
         if (AuthManager::check()) {
-            return new JsonResponse(['message' => 'Ya estás autenticado.'], 403);
+            return new JsonResponse(['message' => 'You are already authenticated.'], 403);
         }
 
         return $next($request);

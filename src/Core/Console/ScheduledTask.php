@@ -60,14 +60,14 @@ class ScheduledTask
             && $this->matchesCronField($hour, (int)$now->format('H'), 0, 23)
             && $this->matchesCronField($day, (int)$now->format('d'), 1, 31)
             && $this->matchesCronField($month, (int)$now->format('m'), 1, 12)
-            // 0 y 7 son domingo.
+            // 0 and 7 are Sunday.
             && ($this->matchesCronField($weekday, $weekdayNow, 0, 7)
                 || ($weekdayNow === 0 && $this->matchesCronField($weekday, 7, 0, 7)));
     }
 
     /**
-     * Un campo cron: lista separada por comas de "*", "N", "A-B", con paso
-     * opcional "/S" ("*\/15", "0-30/10", "5/10" = desde 5 cada 10).
+     * A cron field: a comma-separated list of "*", "N", "A-B", with an optional
+     * "/S" step ("*\/15", "0-30/10", "5/10" = from 5, every 10).
      */
     private function matchesCronField(string $field, int $value, int $min, int $max): bool
     {
@@ -77,7 +77,7 @@ class ScheduledTask
                 [$part, $stepText] = explode('/', $part, 2);
                 $step = (int)$stepText;
                 if ($step < 1) {
-                    throw new \InvalidArgumentException("Paso cron inválido en '{$field}'.");
+                    throw new \InvalidArgumentException("Invalid cron step in '{$field}'.");
                 }
             }
 
@@ -87,10 +87,10 @@ class ScheduledTask
                 [$from, $to] = array_map('intval', explode('-', $part, 2));
             } elseif (is_numeric($part)) {
                 $from = (int)$part;
-                // "5/10" recorre desde 5 hasta el máximo; "5" solo es 5.
+                // "5/10" runs from 5 to the maximum; "5" alone is just 5.
                 $to = $step > 1 ? $max : $from;
             } else {
-                throw new \InvalidArgumentException("Campo cron inválido: '{$field}'.");
+                throw new \InvalidArgumentException("Invalid cron field: '{$field}'.");
             }
 
             if ($value >= $from && $value <= $to && ($value - $from) % $step === 0) {

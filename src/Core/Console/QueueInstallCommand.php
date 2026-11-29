@@ -13,14 +13,14 @@ class QueueInstallCommand extends Command
     {
         $this
             ->setName('queue:install')
-            ->setDescription('Crea la tabla de jobs en la base de datos.');
+            ->setDescription('Creates the jobs table in the database.');
     }
 
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $io = new SymfonyStyle($input, $output);
         (new DatabaseQueue())->createTable();
-        $io->success('Tabla de jobs creada correctamente.');
+        $io->success('Jobs table created.');
         return Command::SUCCESS;
     }
 }

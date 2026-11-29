@@ -7,13 +7,13 @@ use HexaGen\Core\Database\Model;
 /**
  * Many-to-many relation via a pivot table.
  *
- * Uso en el modelo:
+ * Usage in the model:
  *   protected function roles(): BelongsToMany {
  *       return $this->belongsToMany(Role::class, 'role_user', 'user_id', 'role_id');
  *   }
  *
- * - foreignKey: columna del pivote que apunta al modelo padre (user_id).
- * - relatedKey: columna del pivote que apunta al modelo relacionado (role_id).
+ * - foreignKey: pivot column pointing to the parent model (user_id).
+ * - relatedKey: pivot column pointing to the related model (role_id).
  */
 class BelongsToMany extends Relation
 {
@@ -24,7 +24,7 @@ class BelongsToMany extends Relation
         string $foreignKey,
         private string $relatedKey,
     ) {
-        // localKey = clave primaria del padre (no la columna del pivote).
+        // localKey = the parent's primary key (not the pivot column).
         parent::__construct($parent, $relatedClass, $foreignKey, $parent->getRouteKeyName());
     }
 

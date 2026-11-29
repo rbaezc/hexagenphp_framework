@@ -5,7 +5,7 @@ use HexaGen\Core\Database\Paginator;
 use Symfony\Component\HttpFoundation\JsonResponse;
 
 /**
- * Colección de ApiResources. Soporta arrays simples y Paginators.
+ * Collection of ApiResources. Supports plain arrays and Paginators.
  */
 class ResourceCollection
 {
