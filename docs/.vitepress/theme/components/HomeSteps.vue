@@ -1,6 +1,6 @@
 <script setup lang="ts">
 const steps = [
-  { n: '01', title: 'Create the project', cmd: 'composer create-project rbaezc/hexagenphp-framework my-app' },
+  { n: '01', title: 'Create the project', cmd: 'composer create-project rbaezc/hexagen-app my-app' },
   { n: '02', title: 'Generate a slice', cmd: 'php hexaphp make:slice Flights' },
   { n: '03', title: 'Start the worker', cmd: 'php hexaphp server:start' },
 ]

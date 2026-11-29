@@ -11,30 +11,35 @@
 ## Create a new project
 
 ```bash
-composer create-project rbaezc/hexagenphp-framework my-app
+composer create-project rbaezc/hexagen-app my-app
 cd my-app
 ```
 
-## Configure environment
+This installs the [application skeleton](https://github.com/rbaezc/hexagen-app): your `config/`, `public/`, `src/Slices/` and a welcome page. The framework goes in `vendor/`, so `composer update` brings new releases.
+
+### Adding it to an existing project
 
 ```bash
-cp .env.example .env
+composer require rbaezc/hexagenphp-framework
 ```
 
-Open `.env` and set your values:
+Then copy `config/`, `public/index.php` and `.env.example` from the [skeleton](https://github.com/rbaezc/hexagen-app), and map `HexaGen\` to `src/` in your `composer.json` autoload so your slices load.
+
+## Configure environment
+
+`create-project` copies `.env.example` to `.env` and fills `APP_KEY` and `JWT_SECRET` with random values. Open `.env` to change the rest:
 
 ```ini
 APP_NAME=MyApp
 APP_ENV=local
 APP_DEBUG=true
 APP_URL=http://localhost:8000
-APP_KEY=                        # required, see below
 
 DB_DRIVER=sqlite
-DB_DATABASE=database            # creates database/database.sqlite
+DB_DATABASE=database/hexagen    # creates database/hexagen.sqlite
 ```
 
-`APP_KEY` signs queue and cache payloads and encrypts `encrypted` model attributes. Generate one with:
+`APP_KEY` signs queue and cache payloads and encrypts `encrypted` model attributes. To generate a new one:
 
 ```bash
 php -r "echo bin2hex(random_bytes(32));"

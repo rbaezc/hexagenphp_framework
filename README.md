@@ -52,18 +52,18 @@ Delete the folder and the feature is gone. Read the folder and you understand th
 ## Quick start
 
 ```bash
-composer create-project rbaezc/hexagenphp-framework my-app
+composer create-project rbaezc/hexagen-app my-app
 cd my-app
-cp .env.example .env            # then set APP_KEY (see below)
-php hexaphp migrate
 php hexaphp make:slice Flights
 php hexaphp server:start        # http://localhost:8000
 ```
 
-Generate `APP_KEY` with:
+`create-project` installs the [application skeleton](https://github.com/rbaezc/hexagen-app), creates `.env` with a random `APP_KEY` and `JWT_SECRET`, and puts the framework in `vendor/`, so `composer update` brings new releases. The default database is SQLite; no extra services are needed.
+
+Adding it to an existing project instead:
 
 ```bash
-php -r "echo bin2hex(random_bytes(32));"
+composer require rbaezc/hexagenphp-framework
 ```
 
 ## A slice in practice
