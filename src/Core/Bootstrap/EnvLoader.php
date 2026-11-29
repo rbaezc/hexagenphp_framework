@@ -2,11 +2,11 @@
 namespace HexaGen\Core\Bootstrap;
 
 /**
- * Carga un archivo .env en el entorno del proceso.
+ * Loads a .env file into the process environment.
  *
- * No sobrescribe variables que ya existen (en producción mandan las del
- * contenedor o del sistema). Soporta comentarios, "export", comillas simples
- * y dobles, y comentarios al final de la línea en valores sin comillas.
+ * Does not overwrite variables that already exist (in production the
+ * container or system values win). Supports comments, "export", single
+ * and double quotes, and trailing comments on unquoted values.
  */
 final class EnvLoader
 {
@@ -69,7 +69,7 @@ final class EnvLoader
             return $quote === '"' ? str_replace(['\\n', '\\"'], ["\n", '"'], $inner) : $inner;
         }
 
-        // Sin comillas: " #" inicia un comentario.
+        // Unquoted: " #" starts a comment.
         $hash = strpos($value, ' #');
         return rtrim($hash === false ? $value : substr($value, 0, $hash));
     }

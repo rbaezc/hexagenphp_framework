@@ -16,10 +16,10 @@ class QueueWorkCommand extends Command
     {
         $this
             ->setName('queue:work')
-            ->setDescription('Procesa jobs de la cola de base de datos.')
+            ->setDescription('Processes jobs from the database queue.')
             ->addOption('queue', null, InputOption::VALUE_OPTIONAL, 'Cola a procesar', 'default')
-            ->addOption('sleep', null, InputOption::VALUE_OPTIONAL, 'Segundos de espera cuando la cola está vacía', 3)
-            ->addOption('tries', null, InputOption::VALUE_OPTIONAL, 'Número máximo de intentos por job', 3);
+            ->addOption('sleep', null, InputOption::VALUE_OPTIONAL, 'Seconds to wait when the queue is empty', 3)
+            ->addOption('tries', null, InputOption::VALUE_OPTIONAL, 'Maximum attempts per job', 3);
     }
 
     protected function execute(InputInterface $input, OutputInterface $output): int
@@ -31,7 +31,7 @@ class QueueWorkCommand extends Command
         $log       = new Logger();
         $db        = new DatabaseQueue();
 
-        $io->info("Worker iniciado. Procesando cola: [$queueName]");
+        $io->info("Worker started. Processing queue: [$queueName]");
 
         // Graceful shutdown: finish current job before exiting on SIGTERM/SIGINT
         $shouldStop = false;
@@ -51,7 +51,7 @@ class QueueWorkCommand extends Command
                 continue;
             }
 
-            $job = null; // nunca reutilizar el job de la iteración anterior
+            $job = null; // never reuse the job from the previous iteration
 
             try {
                 $job = JobPayload::decode((string) $row['payload']);
@@ -68,7 +68,7 @@ class QueueWorkCommand extends Command
                     'attempts' => $attempts,
                 ]);
 
-                // attempts ya incluye el intento actual (pop() lo incrementa al reservar).
+                // attempts already includes the current attempt (pop() increments it when reserving).
                 if ($attempts >= $maxTries || $job === null) {
                     $db->fail((int)$row['id'], $e->getMessage());
                     if ($job !== null) {

@@ -2,13 +2,13 @@
 namespace HexaGen\Core\Security;
 
 /**
- * Wrapper seguro de password_hash / password_verify.
- * Siempre usa bcrypt (PASSWORD_BCRYPT) con un cost configurable.
+ * Safe wrapper around password_hash / password_verify.
+ * Always uses bcrypt (PASSWORD_BCRYPT) with a configurable cost.
  *
- * Uso:
+ * Usage:
  *   $hash = Hash::make($plaintext);
  *   Hash::check($plaintext, $hash);   // → bool
- *   Hash::needsRehash($hash);         // → bool (para migrar hashes antiguos)
+ *   Hash::needsRehash($hash);         // → bool (to migrate old hashes)
  */
 class Hash
 {

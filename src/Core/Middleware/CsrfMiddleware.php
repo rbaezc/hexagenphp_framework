@@ -44,7 +44,7 @@ class CsrfMiddleware implements MiddlewareInterface
 
         if (!$requestToken || !hash_equals($_SESSION['_csrf_token'], $requestToken)) {
             return new JsonResponse(
-                ['message' => 'CSRF token inválido o ausente.'],
+                ['message' => 'Invalid or missing CSRF token.'],
                 419
             );
         }

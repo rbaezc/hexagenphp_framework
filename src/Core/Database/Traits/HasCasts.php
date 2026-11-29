@@ -95,10 +95,10 @@ trait HasCasts
         $tag  = substr($raw, 12, 16);
         $enc  = substr($raw, 28);
 
-        // GCM verifica la etiqueta: si la clave no corresponde devuelve false.
-        // Se prueba la clave actual y luego la de v2.1.x (base64_decode(APP_KEY)),
-        // para que los datos cifrados antes sigan legibles; cuando el valor cambia
-        // se guarda cifrado con la clave actual.
+        // GCM checks the tag: if the key does not match it returns false.
+        // The current key is tried first, then the v2.1.x one (base64_decode(APP_KEY)),
+        // so data encrypted before stays readable; when the value changes
+        // it is stored encrypted with the current key.
         foreach ([\HexaGen\Core\Security\AppKey::encryptionKey(), \HexaGen\Core\Security\AppKey::legacyEncryptionKey()] as $key) {
             $plain = openssl_decrypt($enc, 'aes-256-gcm', $key, OPENSSL_RAW_DATA, $iv, $tag);
             if ($plain !== false) {

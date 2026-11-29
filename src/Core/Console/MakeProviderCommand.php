@@ -12,8 +12,8 @@ class MakeProviderCommand extends Command
     protected function configure(): void
     {
         $this->setName('make:provider')
-             ->setDescription('Genera un ServiceProvider.')
-             ->addArgument('name', InputArgument::REQUIRED, 'Nombre del provider (ej. AuthServiceProvider)');
+             ->setDescription('Generates a ServiceProvider.')
+             ->addArgument('name', InputArgument::REQUIRED, 'Provider name (e.g. AuthServiceProvider)');
     }
 
     protected function execute(InputInterface $input, OutputInterface $output): int
@@ -23,7 +23,7 @@ class MakeProviderCommand extends Command
         $dir  = \HexaGen\Core\Application::basePath() . '/src/Providers';
         if (!is_dir($dir)) mkdir($dir, 0755, true);
         $file = "$dir/$name.php";
-        if (file_exists($file)) { $io->error("$name ya existe."); return Command::FAILURE; }
+        if (file_exists($file)) { $io->error("$name already exists."); return Command::FAILURE; }
 
         file_put_contents($file, <<<PHP
         <?php
@@ -37,13 +37,13 @@ class MakeProviderCommand extends Command
         {
             public function register(): void
             {
-                // Registra servicios en el container DI
+                // Register services in the DI container
                 // \$this->kernel->getContainer()->register(MyService::class)->setPublic(true);
             }
 
             public function boot(): void
             {
-                // El container ya está compilado — puedes resolver servicios aquí
+                // The container is compiled — you can resolve services here
             }
 
             public function middlewares(): array { return []; }

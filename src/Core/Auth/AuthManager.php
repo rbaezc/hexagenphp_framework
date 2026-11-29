@@ -7,14 +7,14 @@ use HexaGen\Core\Config;
 use Symfony\Component\HttpFoundation\Request;
 
 /**
- * Facade de autenticación. Accede vía el helper auth().
+ * Authentication facade. Use it through the auth() helper.
  *
- * auth()->user()           → usuario autenticado (null si no hay sesión)
- * auth()->attempt($e, $p) → intenta login por sesión
+ * auth()->user()           → authenticated user (null without a session)
+ * auth()->attempt($e, $p) → attempts a session login
  * auth()->login($user)    → login manual
- * auth()->logout()        → cerrar sesión
- * auth()->check()         → ¿está autenticado?
- * auth('jwt')->user($req) → usuario via JWT Bearer token
+ * auth()->logout()        → logs out
+ * auth()->check()         → is the user authenticated?
+ * auth('jwt')->user($req) → user from a JWT Bearer token
  */
 class AuthManager
 {

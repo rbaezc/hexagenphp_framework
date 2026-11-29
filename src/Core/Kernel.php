@@ -158,9 +158,13 @@ class Kernel
         }
 
         // Validate required environment variables before doing anything else
-        // Carga .env (sin sobrescribir variables del sistema) antes de validar.
+        // Load .env (without overwriting system variables) before validating.
         \HexaGen\Core\Bootstrap\EnvLoader::load(\HexaGen\Core\Application::basePath() . '/.env');
         \HexaGen\Core\Bootstrap\EnvironmentValidator::fromConfig();
+
+        // Locale from config/app.php (APP_LOCALE / APP_FALLBACK_LOCALE).
+        \HexaGen\Core\I18n\Translator::setLocale((string) \HexaGen\Core\Config::get('app.locale', 'en'));
+        \HexaGen\Core\I18n\Translator::setFallback((string) \HexaGen\Core\Config::get('app.fallback_locale', 'en'));
 
         // Register core services
         $this->registerCoreServices();
@@ -309,9 +313,9 @@ class Kernel
         \HexaGen\Core\CurrentRequest::set($request);
         \HexaGen\Core\Auth\AuthManager::setRequest($request);
 
-        // 1. gRPC: solo con GRPC_ENABLED=true, y siempre a través de los
-        //    middlewares globales (antes cualquier petición con ese
-        //    Content-Type se saltaba autenticación, rate limit y cabeceras).
+        // 1. gRPC: only with GRPC_ENABLED=true, and always through the
+        //    global middlewares (before, any request with that
+        //    Content-Type skipped authentication, rate limiting and headers).
         $contentType = $request->headers->get('Content-Type') ?? '';
         if (self::grpcEnabled() && str_starts_with($contentType, 'application/grpc')) {
             try {
@@ -451,7 +455,7 @@ class Kernel
             
         } catch (\HexaGen\Core\Validation\ValidationException $e) {
             return new JsonResponse([
-                'message' => 'Los datos proporcionados no son válidos.',
+                'message' => 'The given data was invalid.',
                 'errors'  => $e->getErrors(),
             ], 422);
         } catch (\HexaGen\Core\Auth\AuthorizationException $e) {
@@ -494,7 +498,7 @@ class Kernel
     {
         $path = trim($request->getPathInfo(), '/');
         $parts = explode('/', $path);
-        // /paquete.Servicio/Metodo: solo identificadores, nunca métodos mágicos.
+        // /package.Service/Method: identifiers only, never magic methods.
         if (count($parts) !== 2
             || !preg_match('/^[A-Za-z_][A-Za-z0-9_.]*$/', $parts[0])
             || !preg_match('/^[A-Za-z][A-Za-z0-9_]*$/', $parts[1])) {
@@ -528,8 +532,8 @@ class Kernel
             ]);
         }
         
-        // El cuerpo es un marco gRPC: 1 byte de compresión + 4 bytes de longitud
-        // (big-endian) + el mensaje protobuf. Al método se le pasa solo el mensaje.
+        // The body is a gRPC frame: 1 compression byte + 4 length bytes
+        // (big-endian) + the protobuf message. The method only receives the message.
         $frame = $request->getContent();
         if (strlen($frame) < 5) {
             return self::grpcError(3, 'Missing gRPC message frame');
@@ -547,7 +551,7 @@ class Kernel
             $result = (string) $instance->$method($rawPayload);
         } catch (\Throwable $e) {
             ($this->exceptionHandler ?? new \HexaGen\Core\Exceptions\Handler())->report($e);
-            return self::grpcError(13, 'Internal error'); // sin detalles internos
+            return self::grpcError(13, 'Internal error'); // no internal details
         }
 
         // Format gRPC frame (1 byte zero status + 4 bytes big-endian length + payload)
@@ -565,7 +569,7 @@ class Kernel
         return filter_var(getenv('GRPC_ENABLED') ?: 'false', FILTER_VALIDATE_BOOLEAN);
     }
 
-    /** Respuesta gRPC "trailers-only" con un código de estado de error. */
+    /** "Trailers-only" gRPC response with an error status code. */
     private static function grpcError(int $status, string $message): Response
     {
         return new Response('', 200, [

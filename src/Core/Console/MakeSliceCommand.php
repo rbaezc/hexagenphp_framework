@@ -13,8 +13,8 @@ class MakeSliceCommand extends Command
     {
         $this
             ->setName('make:slice')
-            ->setDescription('Genera la estructura de un Slice vertical limpio.')
-            ->addArgument('name', InputArgument::REQUIRED, 'El nombre del Slice (ej. Vuelos)');
+            ->setDescription('Generates the structure of a clean vertical slice.')
+            ->addArgument('name', InputArgument::REQUIRED, 'The slice name (e.g. Flights)');
     }
 
     protected function execute(InputInterface $input, OutputInterface $output): int
@@ -34,11 +34,11 @@ class MakeSliceCommand extends Command
         $slicesDir = $projectDir . '/src/Slices/' . $name;
 
         if (is_dir($slicesDir)) {
-            $io->error(sprintf('El Slice "%s" ya existe en %s', $name, $slicesDir));
+            $io->error(sprintf('The slice "%s" already exists in %s', $name, $slicesDir));
             return Command::FAILURE;
         }
 
-        $io->info(sprintf('Creando Slice "%s" en %s...', $name, $slicesDir));
+        $io->info(sprintf('Creating slice "%s" in %s...', $name, $slicesDir));
 
         // Create directory structure
         $folders = [
@@ -68,7 +68,7 @@ class {$name}Controller extends AbstractController
     public function index(Request \$request): Response
     {
         return \$this->json([
-            'message' => '¡Hola desde el Slice vertical de {$name}!',
+            'message' => 'Hello from the {$name} vertical slice!',
             'items' => {$modelName}::all()
         ]);
     }
@@ -76,13 +76,13 @@ class {$name}Controller extends AbstractController
     public function create(Request \$request): Response
     {
         \$item = new {$modelName}();
-        \$item->name = \$request->request->get('name', 'Elemento de prueba ' . rand(1, 100));
+        \$item->name = \$request->request->get('name', 'Sample item ' . rand(1, 100));
         \$item->created_at = date('Y-m-d H:i:s');
         \$item->save();
         
         return \$this->json([
             'success' => true,
-            'message' => 'Registro insertado usando HexaORM en la tabla de {$name}',
+            'message' => 'Record inserted with HexaORM into the {$name} table',
             'item' => \$item
         ], 201);
     }
@@ -99,7 +99,7 @@ use HexaGen\Core\Database\Model;
 
 class {$modelName} extends Model
 {
-    // Por defecto, la tabla será mapeada según las reglas de pluralización (ej. vuelos, hoteles)
+    // By default the table name follows the pluralization rules (e.g. flights, hotels)
     // protected static string \$table = 'custom_table';
     
     public ?int \$id = null;
@@ -136,7 +136,7 @@ PHP;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 
 return function (ContainerBuilder \$container) {
-    // Define dependencias específicas del slice aquí
+    // Define slice-specific dependencies here
     // \$container->register(MySliceService::class, MySliceService::class);
 };
 PHP;
@@ -157,22 +157,22 @@ PHP;
 
             // Validate identifier before using in DDL (only alphanumeric + underscore allowed)
             if (!preg_match('/^[a-zA-Z_][a-zA-Z0-9_]*$/', $tableName)) {
-                $io->warning("Nombre de tabla inválido '$tableName'. Se omite la creación automática de tabla.");
+                $io->warning("Invalid table name '$tableName'. Skipping automatic table creation.");
             } elseif (self::createTable($pdo, $tableName)) {
                 $driver = \HexaGen\Core\Database\Grammar::driver($pdo);
-                $io->info("Base de datos ($driver): creada la tabla '$tableName' para el Slice.");
+                $io->info("Database ($driver): created table '$tableName' for the slice.");
             }
         } catch (\Throwable $e) {
-            $io->note('No se creó la tabla automáticamente (' . $e->getMessage() . '). Créala con una migración.');
+            $io->note('The table was not created automatically (' . $e->getMessage() . '). Create it with a migration.');
         }
 
-        $io->success(sprintf('Slice vertical "%s" generado exitosamente (Modelo singularizado como "%s").', $name, $modelName));
+        $io->success(sprintf('Vertical slice "%s" generated (model singularized as "%s").', $name, $modelName));
         return Command::SUCCESS;
     }
 
     /**
-     * Crea la tabla del Slice con el Schema Builder (SQLite, MySQL/MariaDB o
-     * PostgreSQL). Devuelve false si la tabla ya existía.
+     * Creates the slice table with the Schema Builder (SQLite, MySQL/MariaDB or
+     * PostgreSQL). Returns false if the table already existed.
      */
     public static function createTable(\PDO $pdo, string $tableName): bool
     {

@@ -2,9 +2,9 @@
 /**
  * Environment Variables Configuration
  *
- * Define qué variables de entorno son requeridas para que la app arranque.
- * El framework valida estas variables en boot() y falla rápido con un mensaje claro
- * si alguna falta, en lugar de fallar con errores crípticos en runtime.
+ * Defines which environment variables are required for the app to boot.
+ * The framework validates them in boot() and fails fast with a clear message
+ * when one is missing, instead of failing with cryptic errors at runtime.
  */
 return [
 
@@ -12,8 +12,8 @@ return [
     |--------------------------------------------------------------------------
     | Variables requeridas
     |--------------------------------------------------------------------------
-    | La app NO arrancará si alguna de estas no está definida.
-    | Descomenta las que apliquen a tu proyecto.
+    | The app will NOT boot if any of these is missing.
+    | Uncomment the ones that apply to your project.
     */
     'required' => [
         'APP_KEY',
@@ -23,9 +23,9 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Variables opcionales con valores por defecto documentados
+    | Optional variables with documented defaults
     |--------------------------------------------------------------------------
-    | Solo documentación — el framework no falla si faltan.
+    | Documentation only — the framework does not fail if they are missing.
     */
     'optional' => [
         'APP_DEBUG'              => 'false',

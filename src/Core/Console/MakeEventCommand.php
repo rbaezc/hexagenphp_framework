@@ -12,8 +12,8 @@ class MakeEventCommand extends Command
     protected function configure(): void
     {
         $this->setName('make:event')
-             ->setDescription('Genera un Event y su Listener.')
-             ->addArgument('name', InputArgument::REQUIRED, 'Nombre del evento (ej. UserRegistered)');
+             ->setDescription('Generates an Event and its Listener.')
+             ->addArgument('name', InputArgument::REQUIRED, 'Event name (e.g. UserRegistered)');
     }
 
     protected function execute(InputInterface $input, OutputInterface $output): int
@@ -35,7 +35,7 @@ class MakeEventCommand extends Command
             class {$name} extends Event
             {
                 public function __construct(
-                    // define las propiedades del evento
+                    // define the event properties
                 ) {
                     parent::__construct();
                 }
@@ -58,7 +58,7 @@ class MakeEventCommand extends Command
                 public function handle(Event \$event): void
                 {
                     /** @var {$name} \$event */
-                    // lógica del listener
+                    // listener logic
                 }
             }
             PHP);

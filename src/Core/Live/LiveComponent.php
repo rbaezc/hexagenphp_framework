@@ -60,7 +60,7 @@ abstract class LiveComponent
     {
         foreach ($input as $key => $value) {
             if (in_array($key, ['id', 'guarded'], true)) {
-                continue; // internos del componente, nunca desde el navegador
+                continue; // component internals, never from the browser
             }
             if (property_exists($this, $key) && !in_array($key, $this->guarded, true)) {
                 $this->$key = $value;

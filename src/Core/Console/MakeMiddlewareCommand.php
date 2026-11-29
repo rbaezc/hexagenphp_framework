@@ -12,8 +12,8 @@ class MakeMiddlewareCommand extends Command
     protected function configure(): void
     {
         $this->setName('make:middleware')
-             ->setDescription('Genera un Middleware.')
-             ->addArgument('name', InputArgument::REQUIRED, 'Nombre (ej. EnsureJsonMiddleware)');
+             ->setDescription('Generates a Middleware.')
+             ->addArgument('name', InputArgument::REQUIRED, 'Name (e.g. EnsureJsonMiddleware)');
     }
 
     protected function execute(InputInterface $input, OutputInterface $output): int
@@ -23,7 +23,7 @@ class MakeMiddlewareCommand extends Command
         $dir  = \HexaGen\Core\Application::basePath() . '/src/Middleware';
         if (!is_dir($dir)) mkdir($dir, 0755, true);
         $file = "$dir/$name.php";
-        if (file_exists($file)) { $io->error("$name ya existe."); return Command::FAILURE; }
+        if (file_exists($file)) { $io->error("$name already exists."); return Command::FAILURE; }
 
         file_put_contents($file, <<<PHP
         <?php
@@ -37,9 +37,9 @@ class MakeMiddlewareCommand extends Command
         {
             public function handle(Request \$request, callable \$next): Response
             {
-                // Lógica antes del controlador
+                // Logic before the controller
                 \$response = \$next(\$request);
-                // Lógica después del controlador
+                // Logic after the controller
                 return \$response;
             }
         }

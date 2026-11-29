@@ -4,11 +4,11 @@ namespace HexaGen\Core\Database\Relations;
 use HexaGen\Core\Database\Model;
 
 /**
- * Inversa polimórfica: carga el "dueño" según {name}_type / {name}_id.
- * Hace una consulta IN por cada tipo distinto presente en los modelos.
+ * Polymorphic inverse: loads the "owner" from {name}_type / {name}_id.
+ * Runs one IN query per distinct type present in the models.
  *
- * Solo se cargan tipos que sean subclases de Model, para que un valor
- * manipulado en la columna _type no pueda instanciar clases arbitrarias.
+ * Only types that are Model subclasses are loaded, so a tampered value
+ * in the _type column cannot instantiate arbitrary classes.
  */
 class MorphTo extends Relation
 {

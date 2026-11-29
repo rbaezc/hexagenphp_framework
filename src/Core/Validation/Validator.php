@@ -33,7 +33,7 @@ class Validator
 
                 if ($rule === 'required') {
                     if ($value === null || $value === '' || (is_array($value) && empty($value))) {
-                        $this->addError($field, 'required', "El campo $label es obligatorio.", $messages);
+                        $this->addError($field, 'required', $label, [], $messages);
                         break;
                     }
                     continue;
@@ -92,87 +92,145 @@ class Validator
         return empty($this->errors);
     }
 
-    private function addError(string $field, string $rule, string $default, array $messages): void
+    /**
+     * Default messages (English). Translations live in lang/{locale}/validation.php;
+     * a custom message passed to validate() always wins.
+     */
+    private const MESSAGES = [
+        'required'       => 'The :attribute field is required.',
+        'email'          => 'The :attribute field must be a valid email address.',
+        'numeric'        => 'The :attribute field must be a number.',
+        'integer'        => 'The :attribute field must be an integer.',
+        'string'         => 'The :attribute field must be a string.',
+        'array'          => 'The :attribute field must be an array.',
+        'boolean'        => 'The :attribute field must be true or false.',
+        'url'            => 'The :attribute field must be a valid URL.',
+        'ip'             => 'The :attribute field must be a valid IP address.',
+        'ipv4'           => 'The :attribute field must be a valid IPv4 address.',
+        'ipv6'           => 'The :attribute field must be a valid IPv6 address.',
+        'uuid'           => 'The :attribute field must be a valid UUID.',
+        'json'           => 'The :attribute field must be a valid JSON string.',
+        'accepted'       => 'The :attribute field must be accepted.',
+        'confirmed'      => 'The :attribute field confirmation does not match.',
+        'min'            => 'The :attribute field must be at least :min.',
+        'max'            => 'The :attribute field must not be greater than :max.',
+        'size'           => 'The :attribute field must be exactly :size.',
+        'between'        => 'The :attribute field must be between :min and :max.',
+        'digits'         => 'The :attribute field must be :digits digits.',
+        'digits_between' => 'The :attribute field must be between :min and :max digits.',
+        'in'             => 'The :attribute field must be one of: :values.',
+        'not_in'         => 'The selected :attribute is not allowed.',
+        'regex'          => 'The :attribute field format is invalid.',
+        'date'           => 'The :attribute field must be a valid date (format: :format).',
+        'after'          => 'The :attribute field must be a date after :date.',
+        'before'         => 'The :attribute field must be a date before :date.',
+        'same'           => 'The :attribute field must match :other.',
+        'different'      => 'The :attribute field must be different from :other.',
+        'starts_with'    => 'The :attribute field must start with one of: :values.',
+        'ends_with'      => 'The :attribute field must end with one of: :values.',
+        'required_if'    => 'The :attribute field is required when :other is :value.',
+        'unique'         => 'The :attribute has already been taken.',
+        'exists'         => 'The selected :attribute is invalid.',
+        'invalid_rule'   => 'Invalid :rule rule configuration for :attribute.',
+    ];
+
+    private function addError(string $field, string $rule, string $label, array $params, array $messages, ?string $messageKey = null): void
     {
-        $key     = "{$field}.{$rule}";
-        $message = $messages[$key] ?? $messages[$field] ?? $default;
-        $this->errors[$field][] = $message;
+        $messageKey ??= $rule;
+        $custom = $messages["{$field}.{$rule}"] ?? $messages[$field] ?? null;
+
+        if ($custom !== null) {
+            $message = $custom;
+        } else {
+            $translated = \HexaGen\Core\I18n\Translator::trans("validation.{$messageKey}");
+            $message = $translated !== "validation.{$messageKey}"
+                ? $translated
+                : (self::MESSAGES[$messageKey] ?? 'The :attribute field is invalid.');
+        }
+
+        // strtr() replaces the longest placeholder first (:values before :value).
+        $replace = [];
+        foreach (['attribute' => $label] + $params as $name => $value) {
+            $replace[':' . $name] = (string) $value;
+        }
+
+        $this->errors[$field][] = strtr($message, $replace);
     }
 
     private function validateEmail(string $f, string $l, mixed $v, array $m): void
     {
         if (!filter_var($v, FILTER_VALIDATE_EMAIL)) {
-            $this->addError($f, 'email', "El campo $l debe ser un correo electrónico válido.", $m);
+            $this->addError($f, 'email', $l, [], $m);
         }
     }
 
     private function validateNumeric(string $f, string $l, mixed $v, array $m): void
     {
         if (!is_numeric($v)) {
-            $this->addError($f, 'numeric', "El campo $l debe ser un valor numérico.", $m);
+            $this->addError($f, 'numeric', $l, [], $m);
         }
     }
 
     private function validateInteger(string $f, string $l, mixed $v, array $m): void
     {
         if (filter_var($v, FILTER_VALIDATE_INT) === false) {
-            $this->addError($f, 'integer', "El campo $l debe ser un número entero.", $m);
+            $this->addError($f, 'integer', $l, [], $m);
         }
     }
 
     private function validateString(string $f, string $l, mixed $v, array $m): void
     {
         if (!is_string($v)) {
-            $this->addError($f, 'string', "El campo $l debe ser texto.", $m);
+            $this->addError($f, 'string', $l, [], $m);
         }
     }
 
     private function validateArray(string $f, string $l, mixed $v, array $m): void
     {
         if (!is_array($v)) {
-            $this->addError($f, 'array', "El campo $l debe ser un arreglo.", $m);
+            $this->addError($f, 'array', $l, [], $m);
         }
     }
 
     private function validateBoolean(string $f, string $l, mixed $v, array $m): void
     {
         if (!in_array($v, [true, false, 0, 1, '0', '1', 'true', 'false'], true)) {
-            $this->addError($f, 'boolean', "El campo $l debe ser verdadero o falso.", $m);
+            $this->addError($f, 'boolean', $l, [], $m);
         }
     }
 
     private function validateUrl(string $f, string $l, mixed $v, array $m): void
     {
         if (!filter_var($v, FILTER_VALIDATE_URL)) {
-            $this->addError($f, 'url', "El campo $l debe ser una URL válida.", $m);
+            $this->addError($f, 'url', $l, [], $m);
         }
     }
 
     private function validateIp(string $f, string $l, mixed $v, array $m): void
     {
         if (!filter_var($v, FILTER_VALIDATE_IP)) {
-            $this->addError($f, 'ip', "El campo $l debe ser una dirección IP válida.", $m);
+            $this->addError($f, 'ip', $l, [], $m);
         }
     }
 
     private function validateIpv4(string $f, string $l, mixed $v, array $m): void
     {
         if (!filter_var($v, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4)) {
-            $this->addError($f, 'ipv4', "El campo $l debe ser una dirección IPv4 válida.", $m);
+            $this->addError($f, 'ipv4', $l, [], $m);
         }
     }
 
     private function validateIpv6(string $f, string $l, mixed $v, array $m): void
     {
         if (!filter_var($v, FILTER_VALIDATE_IP, FILTER_FLAG_IPV6)) {
-            $this->addError($f, 'ipv6', "El campo $l debe ser una dirección IPv6 válida.", $m);
+            $this->addError($f, 'ipv6', $l, [], $m);
         }
     }
 
     private function validateUuid(string $f, string $l, mixed $v, array $m): void
     {
         if (!preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i', (string)$v)) {
-            $this->addError($f, 'uuid', "El campo $l debe ser un UUID válido.", $m);
+            $this->addError($f, 'uuid', $l, [], $m);
         }
     }
 
@@ -180,21 +238,21 @@ class Validator
     {
         json_decode((string)$v);
         if (json_last_error() !== JSON_ERROR_NONE) {
-            $this->addError($f, 'json', "El campo $l debe ser una cadena JSON válida.", $m);
+            $this->addError($f, 'json', $l, [], $m);
         }
     }
 
     private function validateAccepted(string $f, string $l, mixed $v, array $m): void
     {
         if (!in_array($v, ['yes', 'on', '1', 1, true, 'true'], true)) {
-            $this->addError($f, 'accepted', "El campo $l debe ser aceptado.", $m);
+            $this->addError($f, 'accepted', $l, [], $m);
         }
     }
 
     private function validateConfirmed(string $f, string $l, mixed $v, array $data, array $m): void
     {
         if ($v !== ($data[$f . '_confirmation'] ?? null)) {
-            $this->addError($f, 'confirmed', "El campo $l no coincide con su confirmación.", $m);
+            $this->addError($f, 'confirmed', $l, [], $m);
         }
     }
 
@@ -202,7 +260,7 @@ class Validator
     {
         $fail = is_numeric($v) ? ((float)$v < $min) : (mb_strlen((string)$v) < $min);
         if ($fail) {
-            $this->addError($f, 'min', "El campo $l debe ser al menos $min.", $m);
+            $this->addError($f, 'min', $l, ['min' => $min], $m);
         }
     }
 
@@ -210,7 +268,7 @@ class Validator
     {
         $fail = is_numeric($v) ? ((float)$v > $max) : (mb_strlen((string)$v) > $max);
         if ($fail) {
-            $this->addError($f, 'max', "El campo $l no debe superar $max.", $m);
+            $this->addError($f, 'max', $l, ['max' => $max], $m);
         }
     }
 
@@ -218,7 +276,7 @@ class Validator
     {
         $actual = is_array($v) ? count($v) : (is_numeric($v) ? (float)$v : mb_strlen((string)$v));
         if ($actual !== $size) {
-            $this->addError($f, 'size', "El campo $l debe tener exactamente $size.", $m);
+            $this->addError($f, 'size', $l, ['size' => $size], $m);
         }
     }
 
@@ -227,14 +285,14 @@ class Validator
         [$min, $max] = array_map('floatval', explode(',', $params, 2));
         $actual = is_numeric($v) ? (float)$v : mb_strlen((string)$v);
         if ($actual < $min || $actual > $max) {
-            $this->addError($f, 'between', "El campo $l debe estar entre $min y $max.", $m);
+            $this->addError($f, 'between', $l, ['min' => $min, 'max' => $max], $m);
         }
     }
 
     private function validateDigits(string $f, string $l, mixed $v, int $n, array $m): void
     {
         if (!preg_match('/^\d{' . $n . '}$/', (string)$v)) {
-            $this->addError($f, 'digits', "El campo $l debe tener exactamente $n dígitos.", $m);
+            $this->addError($f, 'digits', $l, ['digits' => $n], $m);
         }
     }
 
@@ -242,7 +300,7 @@ class Validator
     {
         [$min, $max] = explode(',', $params, 2);
         if (!preg_match('/^\d{' . (int)$min . ',' . (int)$max . '}$/', (string)$v)) {
-            $this->addError($f, 'digits_between', "El campo $l debe tener entre $min y $max dígitos.", $m);
+            $this->addError($f, 'digits_between', $l, ['min' => $min, 'max' => $max], $m);
         }
     }
 
@@ -250,7 +308,7 @@ class Validator
     {
         $allowed = explode(',', $params);
         if (!in_array((string)$v, $allowed, true)) {
-            $this->addError($f, 'in', "El campo $l debe ser uno de: " . implode(', ', $allowed) . ".", $m);
+            $this->addError($f, 'in', $l, ['values' => implode(', ', $allowed)], $m);
         }
     }
 
@@ -258,14 +316,14 @@ class Validator
     {
         $forbidden = explode(',', $params);
         if (in_array((string)$v, $forbidden, true)) {
-            $this->addError($f, 'not_in', "El valor del campo $l no está permitido.", $m);
+            $this->addError($f, 'not_in', $l, [], $m);
         }
     }
 
     private function validateRegex(string $f, string $l, mixed $v, string $pattern, array $m): void
     {
         if (!preg_match($pattern, (string)$v)) {
-            $this->addError($f, 'regex', "El campo $l no tiene el formato correcto.", $m);
+            $this->addError($f, 'regex', $l, [], $m);
         }
     }
 
@@ -273,7 +331,7 @@ class Validator
     {
         $d = \DateTime::createFromFormat($format, (string)$v);
         if (!$d || $d->format($format) !== (string)$v) {
-            $this->addError($f, 'date', "El campo $l no es una fecha válida (formato: $format).", $m);
+            $this->addError($f, 'date', $l, ['format' => $format], $m);
         }
     }
 
@@ -282,7 +340,7 @@ class Validator
         $after = strtotime($date);
         $val   = strtotime((string)$v);
         if ($val === false || $after === false || $val <= $after) {
-            $this->addError($f, 'after', "El campo $l debe ser una fecha posterior a $date.", $m);
+            $this->addError($f, 'after', $l, ['date' => $date], $m);
         }
     }
 
@@ -291,21 +349,21 @@ class Validator
         $before = strtotime($date);
         $val    = strtotime((string)$v);
         if ($val === false || $before === false || $val >= $before) {
-            $this->addError($f, 'before', "El campo $l debe ser una fecha anterior a $date.", $m);
+            $this->addError($f, 'before', $l, ['date' => $date], $m);
         }
     }
 
     private function validateSame(string $f, string $l, mixed $v, string $other, array $data, array $m): void
     {
         if ($v !== ($data[$other] ?? null)) {
-            $this->addError($f, 'same', "El campo $l debe coincidir con $other.", $m);
+            $this->addError($f, 'same', $l, ['other' => $other], $m);
         }
     }
 
     private function validateDifferent(string $f, string $l, mixed $v, string $other, array $data, array $m): void
     {
         if ($v === ($data[$other] ?? null)) {
-            $this->addError($f, 'different', "El campo $l debe ser diferente a $other.", $m);
+            $this->addError($f, 'different', $l, ['other' => $other], $m);
         }
     }
 
@@ -315,7 +373,7 @@ class Validator
         foreach ($prefixes as $prefix) {
             if (str_starts_with((string)$v, $prefix)) return;
         }
-        $this->addError($f, 'starts_with', "El campo $l debe comenzar con uno de: $params.", $m);
+        $this->addError($f, 'starts_with', $l, ['values' => str_replace(',', ', ', $params)], $m);
     }
 
     private function validateEndsWith(string $f, string $l, mixed $v, string $params, array $m): void
@@ -324,7 +382,7 @@ class Validator
         foreach ($suffixes as $suffix) {
             if (str_ends_with((string)$v, $suffix)) return;
         }
-        $this->addError($f, 'ends_with', "El campo $l debe terminar con uno de: $params.", $m);
+        $this->addError($f, 'ends_with', $l, ['values' => str_replace(',', ', ', $params)], $m);
     }
 
     private function validateRequiredIf(string $f, string $l, mixed $v, string $params, array $data, array $m): void
@@ -332,7 +390,7 @@ class Validator
         [$otherField, $otherValue] = explode(',', $params, 2);
         if (isset($data[$otherField]) && (string)$data[$otherField] === $otherValue) {
             if ($v === null || $v === '') {
-                $this->addError($f, 'required_if', "El campo $l es obligatorio cuando $otherField es $otherValue.", $m);
+                $this->addError($f, 'required_if', $l, ['other' => $otherField, 'value' => $otherValue], $m);
             }
         }
     }
@@ -347,7 +405,7 @@ class Validator
 
         if (!$table || !preg_match('/^[a-zA-Z_][a-zA-Z0-9_]*$/', $table)
             || !preg_match('/^[a-zA-Z_][a-zA-Z0-9_]*$/', $column)) {
-            $this->addError($f, 'unique', "Configuración de unique inválida para $l.", $m);
+            $this->addError($f, 'unique', $l, ['rule' => 'unique'], $m, 'invalid_rule');
             return;
         }
 
@@ -364,7 +422,7 @@ class Validator
             $stmt = $pdo->prepare($sql);
             $stmt->execute($bind);
             if ((int)$stmt->fetchColumn() > 0) {
-                $this->addError($f, 'unique', "El valor para el campo $l ya está registrado.", $m);
+                $this->addError($f, 'unique', $l, [], $m, 'unique');
             }
         } catch (\Throwable) {}
     }
@@ -377,7 +435,7 @@ class Validator
 
         if (!$table || !preg_match('/^[a-zA-Z_][a-zA-Z0-9_]*$/', $table)
             || !preg_match('/^[a-zA-Z_][a-zA-Z0-9_]*$/', $column)) {
-            $this->addError($f, 'exists', "Configuración de exists inválida para $l.", $m);
+            $this->addError($f, 'exists', $l, ['rule' => 'exists'], $m, 'invalid_rule');
             return;
         }
 
@@ -386,7 +444,7 @@ class Validator
             $stmt = $pdo->prepare("SELECT COUNT(*) FROM " . Grammar::wrapFor($pdo, $table) . " WHERE " . Grammar::wrapFor($pdo, $column) . " = :val");
             $stmt->execute([':val' => $v]);
             if ((int)$stmt->fetchColumn() === 0) {
-                $this->addError($f, 'exists', "El valor seleccionado para $l no es válido.", $m);
+                $this->addError($f, 'exists', $l, [], $m, 'exists');
             }
         } catch (\Throwable) {}
     }

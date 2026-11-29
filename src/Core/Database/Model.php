@@ -31,7 +31,7 @@ abstract class Model
         return self::$dbConnection;
     }
 
-    /** Conexión PDO de los modelos (también la usan las relaciones). */
+    /** PDO connection for models (relations use it too). */
     public static function getPdo(): PDO
     {
         return self::getConnection()->getPdo();
@@ -187,8 +187,8 @@ abstract class Model
     private static array $persistableCache = [];
 
     /**
-     * Columnas del modelo: propiedades públicas, no estáticas, declaradas en la clase
-     * (o en sus traits). Excluye configuración protegida y relaciones cargadas.
+     * Model columns: public, non-static properties declared on the class
+     * (or its traits). Excludes protected configuration and loaded relations.
      */
     protected static function persistableProperties(): array
     {
@@ -308,7 +308,7 @@ abstract class Model
 
     protected function morphTo(?string $morphName = null, string $localKey = 'id'): Relations\MorphTo
     {
-        // Por defecto, el nombre del método que declara la relación (commentable → commentable_type / commentable_id).
+        // Defaults to the name of the method declaring the relation (commentable → commentable_type / commentable_id).
         $morphName ??= debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS, 2)[1]['function'];
         return new Relations\MorphTo($this, $morphName . '_type', $morphName . '_id', $localKey);
     }
@@ -335,11 +335,11 @@ abstract class Model
         return $model;
     }
 
-    /** Valores tal como vinieron de la BD; evita volver a cifrar un valor ya cifrado. */
+    /** Values as they came from the database; avoids encrypting an already encrypted value again. */
     private array $storedAttributes = [];
 
     /**
-     * Convierte el valor de una propiedad al formato de la columna según $casts
+     * Converts a property value to the column format according to $casts
      * (array/json → JSON, fechas → 'Y-m-d H:i:s', encrypted → cifrado).
      */
     private function valueForStorage(string $key, mixed $value): mixed
@@ -358,7 +358,7 @@ abstract class Model
         return $this->castForStorage($key, $value);
     }
 
-    // toArray()/toJson() vienen de HasCasts: aplican $casts, $appends, $hidden y $visible.
-    // No redefinirlas aquí: un método de la clase tiene prioridad sobre el del trait
-    // y $hidden dejaría de aplicarse (se filtraban, p. ej., hashes de contraseña).
+    // toArray()/toJson() come from HasCasts: they apply $casts, $appends, $hidden and $visible.
+    // Do not redefine them here: a class method takes precedence over the trait's
+    // and $hidden would stop applying (password hashes, for example, leaked).
 }

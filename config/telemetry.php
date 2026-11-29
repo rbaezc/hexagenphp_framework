@@ -2,10 +2,10 @@
 /**
  * Telemetry / Observabilidad Configuration
  *
- * Controla tracing de requests, métricas y exportación de spans.
+ * Controls request tracing, metrics and span export.
  *
- * Exporters disponibles: 'log' (escribe al logger), 'otlp' (OpenTelemetry collector)
- * Para usar OTLP necesitas un collector corriendo (ej: Jaeger, Zipkin, Grafana Tempo).
+ * Exporters: 'log' (writes to the logger), 'otlp' (OpenTelemetry collector)
+ * OTLP needs a running collector (e.g. Jaeger, Zipkin, Grafana Tempo).
  */
 return [
 
@@ -19,10 +19,10 @@ return [
         'endpoint' => getenv('OTEL_EXPORTER_OTLP_ENDPOINT') ?: 'http://localhost:4318/v1/traces',
     ],
 
-    // Registra duración, status code y route de cada request HTTP
+    // Records duration, status code and route of every HTTP request
     'trace_requests' => true,
 
-    // Registra queries SQL con duración (cuidado con datos sensibles en producción)
+    // Records SQL queries with their duration (careful with sensitive data in production)
     'trace_queries'  => filter_var(getenv('TELEMETRY_TRACE_QUERIES') ?: false, FILTER_VALIDATE_BOOLEAN),
 
 ];

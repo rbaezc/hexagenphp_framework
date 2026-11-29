@@ -12,8 +12,8 @@ class MakeJobCommand extends Command
     protected function configure(): void
     {
         $this->setName('make:job')
-             ->setDescription('Genera un Job para la cola.')
-             ->addArgument('name', InputArgument::REQUIRED, 'Nombre del Job (ej. EnviarEmailJob)');
+             ->setDescription('Generates a queue job.')
+             ->addArgument('name', InputArgument::REQUIRED, 'Job name (e.g. SendEmailJob)');
     }
 
     protected function execute(InputInterface $input, OutputInterface $output): int
@@ -23,7 +23,7 @@ class MakeJobCommand extends Command
         $dir  = \HexaGen\Core\Application::basePath() . '/src/Jobs';
         if (!is_dir($dir)) mkdir($dir, 0755, true);
         $file = "$dir/$name.php";
-        if (file_exists($file)) { $io->error("$name ya existe."); return Command::FAILURE; }
+        if (file_exists($file)) { $io->error("$name already exists."); return Command::FAILURE; }
 
         file_put_contents($file, <<<PHP
         <?php
@@ -37,17 +37,17 @@ class MakeJobCommand extends Command
             public int \$timeout = 60;
 
             public function __construct(
-                // define las propiedades del job aquí
+                // define the job properties here
             ) {}
 
             public function handle(): void
             {
-                // lógica del job
+                // job logic
             }
 
             public function failed(\Throwable \$e): void
             {
-                // opcional: manejo de fallo permanente
+                // optional: handle permanent failure
             }
         }
         PHP);

@@ -6,10 +6,10 @@ use HexaGen\Core\Events\EventDispatcher;
 use HexaGen\Core\Kernel;
 
 /**
- * Clase base para tests de integración del framework.
- * Extiéndela en tus tests y usa $this->get(), $this->post(), etc.
+ * Base class for framework integration tests.
+ * Extend it in your tests and use $this->get(), $this->post(), etc.
  *
- * Ejemplo:
+ * Example:
  *   class ProductosTest extends TestCase {
  *       public function test_lista_productos(): void {
  *           $this->get('/productos')
@@ -18,7 +18,7 @@ use HexaGen\Core\Kernel;
  *       }
  *   }
  *
- * Compatibilidad: PHPUnit 10+. Añade al composer.json:
+ * Compatibility: PHPUnit 10+. Add to composer.json:
  *   "phpunit/phpunit": "^10.0"
  */
 abstract class TestCase extends \PHPUnit\Framework\TestCase

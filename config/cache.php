@@ -2,8 +2,8 @@
 /**
  * Cache Configuration
  *
- * Drivers disponibles: 'file', 'array' (solo en memoria, se pierde por request)
- * En el futuro: 'redis', 'memcached'
+ * Available drivers: 'file', 'redis', 'array' (in memory only, lost per request)
+ *
  */
 return [
 
@@ -30,7 +30,7 @@ return [
 
     ],
 
-    // TTL por defecto en segundos (5 minutos)
+    // Default TTL in seconds (5 minutes)
     'ttl' => 300,
 
 ];

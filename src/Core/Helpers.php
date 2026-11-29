@@ -80,7 +80,7 @@ if (!function_exists('log')) {
     /**
      * Get the logger instance, optionally for a specific channel.
      * Usage: log()->info('mensaje', ['context' => 'value'])
-     *        log('stderr')->error('crítico')
+     *        log('stderr')->error('critical')
      */
     function log(string $channel = 'default'): \HexaGen\Core\Log\Logger
     {
@@ -121,7 +121,7 @@ if (!function_exists('DB')) {
 }
 
 if (!function_exists('bcrypt')) {
-    /** Genera un hash seguro de una contraseña usando bcrypt. */
+    /** Hashes a password securely with bcrypt. */
     function bcrypt(string $value): string
     {
         return \HexaGen\Core\Security\Hash::make($value);
@@ -129,7 +129,7 @@ if (!function_exists('bcrypt')) {
 }
 
 if (!function_exists('hash_check')) {
-    /** Verifica si una contraseña en texto plano coincide con un hash. */
+    /** Checks whether a plain-text password matches a hash. */
     function hash_check(string $value, string $hash): bool
     {
         return \HexaGen\Core\Security\Hash::check($value, $hash);
@@ -137,7 +137,7 @@ if (!function_exists('hash_check')) {
 }
 
 if (!function_exists('schedule')) {
-    /** Registra una tarea programada. */
+    /** Registers a scheduled task. */
     function schedule(callable $callback): \HexaGen\Core\Console\ScheduledTask
     {
         return \HexaGen\Core\Console\Scheduler::call($callback);
@@ -169,7 +169,7 @@ if (!function_exists('class_uses_recursive')) {
 
 if (!function_exists('event')) {
     /**
-     * Despacha un evento a todos sus listeners registrados.
+     * Dispatches an event to all its registered listeners.
      * event(new UserRegistered($user));
      */
     function event(\HexaGen\Core\Events\Event $event): \HexaGen\Core\Events\Event
@@ -180,7 +180,7 @@ if (!function_exists('event')) {
 
 if (!function_exists('dispatch')) {
     /**
-     * Despacha un job a la cola configurada.
+     * Dispatches a job to the configured queue.
      * dispatch(new EnviarEmailJob($user));
      * dispatch(new EnviarEmailJob($user))->onQueue('emails'); // encadenando
      */
@@ -194,9 +194,9 @@ if (!function_exists('dispatch')) {
 if (!function_exists('auth')) {
     /**
      * Access the AuthManager or a specific guard.
-     * auth()->user()            → usuario autenticado
+     * auth()->user()            → authenticated user
      * auth()->check()           → bool
-     * auth()->attempt($e, $p)   → login por credenciales
+     * auth()->attempt($e, $p)   → login with credentials
      * auth('jwt')->user($req)   → guard JWT
      */
     function auth(?string $guard = null): \HexaGen\Core\Auth\AuthManager|\HexaGen\Core\Auth\Guards\SessionGuard|\HexaGen\Core\Auth\Guards\JwtGuard
@@ -217,7 +217,7 @@ if (!function_exists('auth')) {
 }
 
 if (!function_exists('can')) {
-    /** Verifica si el usuario autenticado tiene un permiso o policy. */
+    /** Checks whether the authenticated user has a permission or policy. */
     function can(string $ability, mixed ...$args): bool
     {
         return \HexaGen\Core\Auth\Gate::allows($ability, ...$args);
@@ -483,7 +483,7 @@ if (!function_exists('pipeline')) {
 
 if (!function_exists('env')) {
     /**
-     * Lee una variable de entorno. Convierte "true", "false", "null" y "(empty)".
+     * Reads an environment variable. Converts "true", "false", "null" and "(empty)".
      */
     function env(string $key, mixed $default = null): mixed
     {

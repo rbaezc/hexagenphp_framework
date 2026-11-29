@@ -7,7 +7,7 @@ use HexaGen\Core\Queue\Drivers\RedisQueue;
 use HexaGen\Core\Queue\Drivers\SyncQueue;
 
 /**
- * Facade del sistema de colas. Accede vía el helper dispatch().
+ * Queue system facade. Use it through the dispatch() helper.
  */
 class QueueManager
 {

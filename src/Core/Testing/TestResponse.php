@@ -5,7 +5,7 @@ use PHPUnit\Framework\Assert;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Wrapper de Response con assertions fluidas para tests.
+ * Response wrapper with fluent assertions for tests.
  */
 class TestResponse
 {

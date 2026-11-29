@@ -2,12 +2,12 @@
 namespace HexaGen\Core\Console;
 
 /**
- * Task Scheduler — define tareas cron dentro de la app.
+ * Task Scheduler — defines cron tasks inside the app.
  *
- * En el crontab solo necesitas una entrada:
- *   * * * * * php /ruta/al/proyecto/hexaphp schedule:run >> /dev/null 2>&1
+ * The crontab only needs one entry:
+ *   * * * * * php /path/to/project/hexaphp schedule:run >> /dev/null 2>&1
  *
- * En un ServiceProvider o en hexaphp (antes de $application->run()):
+ * In a ServiceProvider or in hexaphp (before $application->run()):
  *   Scheduler::call(fn() => Cache::clear())->daily();
  *   Scheduler::command('queue:work')->everyMinute();
  *   Scheduler::job(new GenerateReportJob())->weeklyOn(1, '08:00');

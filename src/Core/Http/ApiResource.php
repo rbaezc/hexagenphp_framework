@@ -4,10 +4,10 @@ namespace HexaGen\Core\Http;
 use Symfony\Component\HttpFoundation\JsonResponse;
 
 /**
- * Transforma un modelo en una representación JSON controlada.
- * Extiende esta clase y sobreescribe toArray() para definir qué campos exponer.
+ * Turns a model into a controlled JSON representation.
+ * Extend this class and override toArray() to choose which fields to expose.
  *
- * Uso:
+ * Usage:
  *   class UserResource extends ApiResource {
  *       public function toArray(): array {
  *           return ['id' => $this->id, 'name' => $this->name];
@@ -33,7 +33,7 @@ abstract class ApiResource
         return new ResourceCollection($resources, static::class);
     }
 
-    /** Magic getter — accede a propiedades del modelo directamente desde el resource. */
+    /** Magic getter — reads the model's properties directly from the resource. */
     public function __get(string $name): mixed
     {
         return $this->resource->$name ?? null;

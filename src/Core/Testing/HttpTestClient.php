@@ -6,8 +6,8 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * HTTP test client — envía requests al Kernel sin levantar un servidor real.
- * Úsalo dentro de TestCase para testear controladores end-to-end.
+ * HTTP test client — sends requests to the Kernel without starting a real server.
+ * Use it inside a TestCase to test controllers end to end.
  */
 class HttpTestClient
 {

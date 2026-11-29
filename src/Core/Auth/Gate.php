@@ -2,16 +2,16 @@
 namespace HexaGen\Core\Auth;
 
 /**
- * RBAC Gate — define y verifica políticas de autorización.
+ * RBAC Gate — defines and checks authorization policies.
  *
- * Registrar una política:
- *   Gate::define('editar-post', fn($user, $post) => $user->id === $post->user_id);
- *   Gate::role('admin');                // define que 'admin' tiene todos los permisos
+ * Register a policy:
+ *   Gate::define('edit-post', fn($user, $post) => $user->id === $post->user_id);
+ *   Gate::role('admin');                // 'admin' has every permission
  *
  * Verificar:
  *   Gate::allows('editar-post', $post)  → bool
  *   Gate::denies('editar-post', $post)  → bool
- *   Gate::authorize('editar-post', $post) → lanza AuthorizationException si deniega
+ *   Gate::authorize('edit-post', $post) → throws AuthorizationException when denied
  */
 class Gate
 {
@@ -65,7 +65,7 @@ class Gate
     public static function authorize(string $ability, mixed ...$args): void
     {
         if (!self::allows($ability, ...$args)) {
-            throw new AuthorizationException("No autorizado para: $ability");
+            throw new AuthorizationException("Not authorized to: $ability");
         }
     }
 }

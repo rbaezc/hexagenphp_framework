@@ -83,11 +83,11 @@ class QueryBuilder
     }
 
     /**
-     * LIKE con el mismo resultado en todos los motores. Por defecto no
-     * distingue mayúsculas: ILIKE en PostgreSQL, LIKE en MySQL y SQLite
-     * (en SQLite solo para letras ASCII). Con $caseSensitive = true usa
-     * LIKE en PostgreSQL, LIKE BINARY en MySQL y GLOB en SQLite.
-     * Comodines: % y _.
+     * LIKE with the same result on every engine. Case-insensitive by
+     * default: ILIKE on PostgreSQL, LIKE on MySQL and SQLite
+     * (on SQLite only for ASCII letters). With $caseSensitive = true it uses
+     * LIKE on PostgreSQL, LIKE BINARY on MySQL and GLOB on SQLite.
+     * Wildcards: % and _.
      */
     public function whereLike(string $column, string $pattern, bool $caseSensitive = false, bool $not = false): static
     {
@@ -101,7 +101,7 @@ class QueryBuilder
         } elseif (Grammar::usesBackticks($this->driver)) {
             $clause = $caseSensitive ? "$col {$neg}LIKE BINARY $placeholder" : "$col {$neg}LIKE $placeholder";
         } elseif ($caseSensitive) {
-            // SQLite: GLOB distingue mayúsculas; se traducen los comodines de LIKE.
+            // SQLite: GLOB is case-sensitive; LIKE wildcards are translated.
             $pattern = strtr($pattern, ['[' => '[[]', '*' => '[*]', '?' => '[?]', '%' => '*', '_' => '?']);
             $clause  = "$col {$neg}GLOB $placeholder";
         } else {
@@ -407,8 +407,8 @@ class QueryBuilder
     }
 
     /**
-     * Ejecuta la sentencia ligando cada valor con su tipo: PostgreSQL rechaza
-     * false como cadena vacía en columnas BOOLEAN.
+     * Runs the statement binding each value with its type: PostgreSQL rejects
+     * false as an empty string in BOOLEAN columns.
      */
     private function run(\PDOStatement $stmt, array $bindings): bool
     {

@@ -8,9 +8,9 @@ use HexaGen\Core\Queue\Job;
 use HexaGen\Core\Queue\JobPayload;
 
 /**
- * Almacena jobs en la tabla `jobs` de la base de datos.
- * Crea la tabla con: php hexaphp queue:install
- * Corre el worker con: php hexaphp queue:work
+ * Stores jobs in the `jobs` database table.
+ * Create the table with: php hexaphp queue:install
+ * Run the worker with: php hexaphp queue:work
  */
 class DatabaseQueue
 {
@@ -37,14 +37,14 @@ class DatabaseQueue
     }
 
     /**
-     * Reserva el siguiente job disponible. Devuelve null si la cola está vacía.
+     * Reserves the next available job. Returns null when the queue is empty.
      *
-     * La reserva es un compare-and-set (UPDATE condicionado al reserved_at leído):
-     * si dos workers leen el mismo job, solo uno obtiene rowCount() === 1.
-     * Funciona igual en SQLite, MySQL/MariaDB y PostgreSQL.
+     * The reservation is a compare-and-set (UPDATE conditioned on the reserved_at read):
+     * if two workers read the same job, only one gets rowCount() === 1.
+     * Works the same on SQLite, MySQL/MariaDB and PostgreSQL.
      *
-     * Un job reservado hace más de retry_after segundos (worker caído) vuelve a
-     * estar disponible.
+     * A job reserved more than retry_after seconds ago (crashed worker) becomes
+     * available again.
      */
     public function pop(string $queue = 'default'): ?array
     {
@@ -88,7 +88,7 @@ class DatabaseQueue
                 $row['attempts']    = (int) $row['attempts'] + 1;
                 return $row;
             }
-            // Otro worker lo reservó primero: probar con el siguiente.
+            // Another worker reserved it first: try the next one.
         }
 
         return null;
@@ -109,7 +109,7 @@ class DatabaseQueue
         ")->execute([':available_at' => time() + $delay, ':id' => $id]);
     }
 
-    /** Mueve el job a failed_jobs (conservando cola y payload para reintentarlo) y lo elimina de la cola. */
+    /** Moves the job to failed_jobs (keeping queue and payload so it can be retried) and removes it from the queue. */
     public function fail(int $id, string $error): void
     {
         $stmt = $this->pdo->prepare("SELECT queue, payload FROM {$this->wrapped()} WHERE id = :id");

@@ -2,7 +2,7 @@
 namespace HexaGen\Core\Auth;
 
 /**
- * Interface que debe implementar el modelo de usuario de la aplicación.
+ * Interface the application's user model must implement.
  */
 interface Authenticatable
 {

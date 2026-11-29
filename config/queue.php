@@ -3,10 +3,10 @@
  * Queue Configuration
  *
  * Drivers disponibles:
- *   'sync'     → ejecuta el job inmediatamente (sin cola real, ideal para desarrollo)
- *   'database' → almacena jobs en la tabla `jobs` de la base de datos
+ *   'sync'     → runs the job immediately (no real queue, ideal for development)
+ *   'database' → stores jobs in the `jobs` database table
  *
- * Para correr el worker en producción:
+ * To run the worker in production:
  *   php hexaphp queue:work
  *   php hexaphp queue:work --queue=emails,notifications
  */

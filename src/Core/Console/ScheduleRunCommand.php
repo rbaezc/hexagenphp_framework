@@ -10,7 +10,7 @@ class ScheduleRunCommand extends Command
     protected function configure(): void
     {
         $this->setName('schedule:run')
-             ->setDescription('Ejecuta las tareas programadas que están pendientes. Llámalo desde crontab cada minuto.');
+             ->setDescription('Runs the scheduled tasks that are due. Call it from crontab every minute.');
     }
 
     protected function execute(InputInterface $input, OutputInterface $output): int

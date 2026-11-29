@@ -2,16 +2,16 @@
 namespace HexaGen\Core\Queue;
 
 /**
- * Codifica jobs para guardarlos en la cola.
+ * Encodes jobs to store them in the queue.
  *
- * Formato: "hg1:<base64(serialize(job))>:<hmac-sha256>"
+ * Format: "hg1:<base64(serialize(job))>:<hmac-sha256>"
  *
- * - base64: serialize() produce bytes NUL en propiedades private/protected;
- *   PostgreSQL los rechaza/trunca en columnas TEXT y el job quedaba corrupto.
- * - HMAC con APP_KEY: unserialize() sobre datos no confiables permite inyección
- *   de objetos. Solo se deserializan payloads firmados por esta aplicación, así
- *   que alguien con acceso de escritura a la tabla jobs o a Redis no puede
- *   inyectar objetos arbitrarios.
+ * - base64: serialize() produces NUL bytes for private/protected properties;
+ *   PostgreSQL rejects/truncates them in TEXT columns and the job got corrupted.
+ * - HMAC with APP_KEY: unserialize() on untrusted data allows object
+ *   injection. Only payloads signed by this application are unserialized, so
+ *   someone with write access to the jobs table or to Redis cannot
+ *   inject arbitrary objects.
  */
 final class JobPayload
 {
@@ -27,19 +27,19 @@ final class JobPayload
     {
         $parts = explode(':', $payload);
         if (count($parts) !== 3 || $parts[0] !== self::PREFIX) {
-            throw new \RuntimeException('Payload de job con formato no reconocido.');
+            throw new \RuntimeException('Job payload in an unrecognized format.');
         }
 
         [, $body, $signature] = $parts;
         if (!hash_equals(self::sign($body), $signature)) {
-            throw new \RuntimeException('Firma inválida en el payload del job.');
+            throw new \RuntimeException('Invalid signature in the job payload.');
         }
 
         $raw = base64_decode($body, true);
         $job = $raw === false ? false : unserialize($raw);
 
         if (!$job instanceof Job) {
-            throw new \RuntimeException('El payload no contiene un Job válido.');
+            throw new \RuntimeException('The payload does not contain a valid Job.');
         }
 
         return $job;
@@ -49,7 +49,7 @@ final class JobPayload
     {
         $key = (string) getenv('APP_KEY');
         if ($key === '') {
-            throw new \RuntimeException('APP_KEY no está configurada; es necesaria para firmar los jobs de la cola.');
+            throw new \RuntimeException('APP_KEY is not set; it is required to sign queue jobs.');
         }
         return hash_hmac('sha256', $body, $key);
     }

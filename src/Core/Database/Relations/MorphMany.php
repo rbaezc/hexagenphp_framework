@@ -4,7 +4,7 @@ namespace HexaGen\Core\Database\Relations;
 use HexaGen\Core\Database\Model;
 
 /**
- * Relación polimórfica uno-a-muchos (eager loading con 1 consulta IN).
+ * Polymorphic one-to-many relation (eager loading with 1 IN query).
  *
  *   $this->morphMany(Comment::class, 'commentable');
  *   → comments.commentable_type = Post::class AND comments.commentable_id IN (...)
@@ -57,7 +57,7 @@ class MorphMany extends Relation
         return $models;
     }
 
-    /** MorphMany devuelve la lista; MorphOne el primer elemento. */
+    /** MorphMany returns the list; MorphOne the first item. */
     protected function pick(array $items): mixed
     {
         return $items;

@@ -2,22 +2,22 @@
 /**
  * Rate Limiting Configuration
  *
- * Define límites de requests por ruta o grupo de rutas.
- * Usa el middleware RateLimitMiddleware con el nombre del límite:
+ * Defines request limits per route or route group.
+ * Use the RateLimitMiddleware with the limit name:
  *
  *   new Route('/api/login', [...], ['_middleware' => ['throttle:auth']])
  *
- * O globalmente para todas las rutas:
+ * Or globally for every route:
  *   $kernel->addMiddleware(\HexaGen\Core\Middleware\RateLimitMiddleware::class);
  */
 return [
 
     /*
     |--------------------------------------------------------------------------
-    | Límite por defecto (se aplica si no se especifica uno concreto)
+    | Default limit (applies when no specific one is given)
     |--------------------------------------------------------------------------
-    | requests: número máximo de requests
-    | window:   ventana de tiempo en segundos
+    | requests: maximum number of requests
+    | window:   time window in seconds
     */
     'default' => [
         'requests' => (int)(getenv('RATE_LIMIT_REQUESTS') ?: 60),
@@ -26,7 +26,7 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Límites con nombre (úsalos con throttle:<nombre> en la ruta)
+    | Named limits (use them with throttle:<name> on the route)
     |--------------------------------------------------------------------------
     */
     'limits' => [

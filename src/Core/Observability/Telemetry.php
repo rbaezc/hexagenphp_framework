@@ -5,22 +5,22 @@ use HexaGen\Core\Config;
 use HexaGen\Core\Log\Logger;
 
 /**
- * Telemetry — tracing estructurado de operaciones.
+ * Telemetry — structured tracing of operations.
  *
- * Crea spans para medir latencia de cualquier bloque de código:
+ * Creates spans to measure the latency of any block of code:
  *
  *   $span = Telemetry::startSpan('db.query', ['sql' => 'SELECT ...']);
- *   // ... operación ...
+ *   // ... operation ...
  *   Telemetry::endSpan($span);
  *
- *   // O con wrapper automático:
+ *   // Or with an automatic wrapper:
  *   $result = Telemetry::trace('proceso-pago', function() {
  *       return $gateway->charge(...);
  *   }, ['amount' => 99.9]);
  *
  * Exporters:
- *   'log'  → escribe al logger estructurado (default)
- *   'otlp' → envía al OpenTelemetry Collector via HTTP/JSON
+ *   'log'  → writes to the structured logger (default)
+ *   'otlp' → sends to the OpenTelemetry Collector over HTTP/JSON
  */
 class Telemetry
 {

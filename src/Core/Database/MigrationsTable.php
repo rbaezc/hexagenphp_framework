@@ -2,8 +2,8 @@
 namespace HexaGen\Core\Database;
 
 /**
- * Tabla de control de migraciones, en la sintaxis de cada motor.
- * La usan migrate, migrate:status y migrate:rollback.
+ * Migrations bookkeeping table, in each engine's syntax.
+ * Used by migrate, migrate:status and migrate:rollback.
  */
 final class MigrationsTable
 {
@@ -20,7 +20,7 @@ final class MigrationsTable
             ran_at    {$ranAt} DEFAULT CURRENT_TIMESTAMP
         )");
 
-        // Bases SQLite creadas con versiones anteriores pueden no tener estas columnas.
+        // SQLite databases created by older versions may lack these columns.
         if ($driver === 'sqlite') {
             try { $pdo->exec('ALTER TABLE migrations ADD COLUMN batch INTEGER NOT NULL DEFAULT 1'); } catch (\Throwable) {}
             try { $pdo->exec('ALTER TABLE migrations ADD COLUMN ran_at DATETIME DEFAULT CURRENT_TIMESTAMP'); } catch (\Throwable) {}

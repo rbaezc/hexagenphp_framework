@@ -2,19 +2,19 @@
 namespace HexaGen\Core\Bootstrap;
 
 /**
- * Valida variables de entorno requeridas en el arranque del framework.
- * Falla rápido con un mensaje claro antes de que el error aparezca en runtime.
+ * Validates required environment variables when the framework boots.
+ * Fails fast with a clear message before the error shows up at runtime.
  *
- * Uso en index.php antes de boot():
+ * Usage in index.php before boot():
  *   EnvironmentValidator::require(['APP_KEY', 'DB_DSN', 'JWT_SECRET']);
  *
- * O mediante el Kernel automáticamente leyendo config/env.php.
+ * Or automatically through the Kernel, which reads config/env.php.
  */
 class EnvironmentValidator
 {
     /**
-     * @param  string[] $required  Variables de entorno que deben estar definidas y no vacías.
-     * @throws \RuntimeException   Con la lista de variables faltantes.
+     * @param  string[] $required  Environment variables that must be set and not empty.
+     * @throws \RuntimeException   With the list of missing variables.
      */
     public static function require(array $required): void
     {
@@ -29,14 +29,14 @@ class EnvironmentValidator
 
         if (!empty($missing)) {
             throw new \RuntimeException(
-                "Variables de entorno requeridas no configuradas: " . implode(', ', $missing) . "\n" .
-                "Copia .env.example a .env y configura los valores."
+                "Required environment variables are not set: " . implode(', ', $missing) . "\n" .
+                "Copy .env.example to .env and fill in the values."
             );
         }
     }
 
     /**
-     * Valida desde un archivo config/env.php que retorna ['required' => [...], 'optional' => [...]].
+     * Validates from a config/env.php file that returns ['required' => [...], 'optional' => [...]].
      */
     public static function fromConfig(): void
     {
