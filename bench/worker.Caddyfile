@@ -1,0 +1,17 @@
+# HexaGen PHP and Symfony. Laravel uses the Caddyfile that Octane generates.
+{
+	auto_https off
+	admin off
+	frankenphp {
+		num_threads {$WORKERS}
+		worker {
+			file /app/public/index.php
+			num {$WORKERS}
+		}
+	}
+}
+
+:8080 {
+	root * /app/public
+	php_server
+}
