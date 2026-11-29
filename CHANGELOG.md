@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v2.3.0 — 2026-11-29
 
 ### Added
 - **The framework can be installed as a dependency.** Every path (`.env`, `config/`, `src/Slices/`, `database/`, views, `lang/`, `storage/`, `public/`, the config cache) is resolved through `Application::basePath()`, which defaults to the root Composer package. Before, they were computed from the framework's own folder, so an app with the framework in `vendor/` could not find its slices or its `.env`.
@@ -17,6 +17,8 @@
 - `make:model`, `make:controller`, `make:event`, `make:job`, `make:mail`, `make:middleware`, `make:notification`, `make:provider`, `make:request`, `make:resource` and `make:test` wrote their files one folder **above** the project. The default `Storage` root had the same problem.
 - `make:controller --slice` created `Controllers/` while `make:slice` and the gRPC router use `Controller/`.
 - `Scheduler::command()` ran `php` from `PATH` without quoting the script path; it now uses the running PHP binary and quotes both.
+- `make:slice` created a table the generated model never queried: `make:slice Flights` made `flightes` while the `Flight` model reads `flights`, so the slice answered 500 on its first request. The table name now comes from the same rule as `Model::getTableName()` (new `Model::tableNameFor()`).
+- `make:slice` singularized with Spanish rules (`Services` became the `Servic` model). It now uses basic English rules: `Categories` → `Category`, `Boxes` → `Box`, `Classes` → `Class`, `Services` → `Service`.
 
 ### Upgrading
 - Validation messages are English now; set `APP_LOCALE=es` to keep them in Spanish. HTTP error messages (CSRF, rate limit, auth, invalid data) and console output are English only. If your tests or frontend compare the exact Spanish texts, update them or pass your own messages.

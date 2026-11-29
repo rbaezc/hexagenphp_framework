@@ -44,10 +44,17 @@ abstract class Model
         if (static::$table !== '') {
             return static::$table;
         }
-        $parts     = explode('\\', static::class);
-        $className = end($parts);
-        $snake     = strtolower(preg_replace('/(?<!^)[A-Z]/', '_$0', $className));
-        // Basic pluralisation: words ending in s/x/z/ch/sh get 'es', else 's'
+        $parts = explode('\\', static::class);
+        return static::tableNameFor(end($parts));
+    }
+
+    /**
+     * Default table name for a model class name: snake_case plus a basic plural
+     * (words ending in s/x/z/ch/sh get 'es', everything else 's').
+     */
+    public static function tableNameFor(string $className): string
+    {
+        $snake = strtolower(preg_replace('/(?<!^)[A-Z]/', '_$0', $className));
         if (preg_match('/(s|x|z|ch|sh)$/i', $snake)) {
             return $snake . 'es';
         }

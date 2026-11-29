@@ -45,7 +45,7 @@ final class Grammar
         return self::wrap(self::driver($pdo), $identifier);
     }
 
-    /** Lista de columnas citadas: "a", "b", "c". */
+    /** Quoted column list: "a", "b", "c". */
     public static function columnList(string $driver, array $columns): string
     {
         return implode(', ', array_map(static fn (string $c): string => self::wrap($driver, $c), $columns));

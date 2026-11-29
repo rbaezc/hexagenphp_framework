@@ -11,7 +11,7 @@ $kernel = new HexaGen\Core\Kernel();
 // To add your own:
 // $kernel->addProvider(\App\Providers\AuthServiceProvider::class);
 
-// ── Middlewares globales opcionales ──────────────────────────────────────────
+// ── Optional global middlewares ──────────────────────────────────────────
 // CSRF: enable it for apps with HTML forms. Configure exclusions in config/csrf.php.
 // $kernel->addMiddleware(\HexaGen\Core\Middleware\CsrfMiddleware::class);
 //
