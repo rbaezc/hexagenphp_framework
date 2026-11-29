@@ -22,6 +22,7 @@ use HexaGen\Core\Console\MakeJobCommand;
 use HexaGen\Core\Console\MakeEventCommand;
 use HexaGen\Core\Console\MakeResourceCommand;
 use HexaGen\Core\Console\MakeTestCommand;
+use HexaGen\Core\Console\MakeGrpcCommand;
 use HexaGen\Core\Console\ScheduleRunCommand;
 use HexaGen\Core\Console\ScheduleListCommand;
 use HexaGen\Core\Console\ScheduleWorkCommand;
@@ -64,6 +65,7 @@ $application->add(new MakeJobCommand());
 $application->add(new MakeEventCommand());
 $application->add(new MakeResourceCommand());
 $application->add(new MakeTestCommand());
+$application->add(new MakeGrpcCommand());
 
 // ── Server ────────────────────────────────────────────────────────────────
 $application->add(new StartServerCommand());

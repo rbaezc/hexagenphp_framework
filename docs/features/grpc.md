@@ -22,6 +22,34 @@ GRPC_ENABLED=true
 
 RPC calls then go through the **global middlewares** (authentication, rate limiting, security headers, CORS), exactly like any other request. When a middleware rejects a call, the client gets a status it understands: a `401` becomes `unauthenticated`, a `429` becomes `resource_exhausted`, and so on.
 
+## Generate a service
+
+`make:grpc` creates the contract and the handler inside a slice:
+
+```bash
+php hexaphp make:grpc Flights
+```
+
+| File | What it is |
+|---|---|
+| `src/Slices/Flights/Proto/flights.proto` | The contract: `package flights`, `service FlightService` with a `GetFlight` method |
+| `src/Slices/Flights/Controller/FlightsGrpcController.php` | The typed handler. If the slice has a `Flight` model, it looks the row up and answers `not_found` when it is missing |
+| `generated/Proto/Flights/*.php` | The message classes, written by `protoc` |
+
+If [`protoc`](https://protobuf.dev/installation/) is installed, the command runs it. Otherwise it prints the exact command. Run it again whenever you change the `.proto` file:
+
+```bash
+protoc --proto_path=src/Slices/Flights/Proto --php_out=generated flights.proto
+```
+
+The generated classes live in the `Proto` namespace. Apps created from `rbaezc/hexagen-app` 1.2 or later already autoload it. In older apps, add this to `composer.json` and run `composer dump-autoload`:
+
+```json
+"autoload": { "psr-4": { "Proto\\": "generated/Proto/" } }
+```
+
+Use `--service=Schedule` to name the service, and `--no-protoc` to skip running `protoc`. The proto package is the slice name in lowercase, so the call path is `/flights.FlightService/GetFlight`.
+
 ## A service in a slice
 
 Write the contract in a `.proto` file and generate the PHP message classes with `protoc --php_out` (install [`google/protobuf`](https://packagist.org/packages/google/protobuf) in your app):
@@ -29,6 +57,9 @@ Write the contract in a `.proto` file and generate the PHP message classes with 
 ```protobuf
 syntax = "proto3";
 package flights;
+
+option php_namespace = "Proto\\Flights";
+option php_metadata_namespace = "Proto\\Flights\\Metadata";
 
 service FlightService {
   rpc Search (SearchRequest) returns (SearchReply);
@@ -44,8 +75,8 @@ Then answer it from the slice. Methods take and return the generated message cla
 <?php
 namespace HexaGen\Slices\Flights\Controller;
 
-use Flights\SearchReply;
-use Flights\SearchRequest;
+use Proto\Flights\SearchReply;
+use Proto\Flights\SearchRequest;
 use HexaGen\Core\Rpc\Code;
 use HexaGen\Core\Rpc\RpcException;
 use HexaGen\Slices\Flights\Domain\Flight;

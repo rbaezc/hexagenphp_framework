@@ -7,6 +7,7 @@ All commands run via `php hexaphp <command>`.
 | Command | Description |
 |---|---|
 | `make:slice Name` | Full vertical slice (controller, model, routes, services) |
+| `make:grpc Slice` | `.proto` contract and typed RPC service for a slice (Connect, gRPC-Web, gRPC); runs `protoc` when installed. Options: `--service=Name`, `--no-protoc` |
 | `make:model Name` | Model class |
 | `make:controller Name` | Controller class |
 | `make:request Name` | FormRequest class |
