@@ -1,5 +1,16 @@
 # Changelog
 
+## v2.4.0 — 2026-11-29
+
+### Changed
+- **Telemetry is off by default.** Request tracing was on, and with the default `log` exporter and `LOG_LEVEL=debug` every request wrote a line of about 260 bytes to `var/log/app.log`. At 1,000 requests per second that is over 20 GB a day. It also cut throughput on a JSON route by about a third under FrankenPHP worker mode. Set `TELEMETRY_ENABLED=true` to turn it back on, preferably with `OTEL_EXPORTER=otlp`.
+
+### Docs
+- New "Telemetry" section in the configuration guide; `.env.example` lists `TELEMETRY_ENABLED` and `OTEL_EXPORTER`.
+
+### Upgrading
+- If you rely on the `X-Trace-Id` header or on spans in the log, add `TELEMETRY_ENABLED=true` to your `.env`. If you cache your config, run `php hexaphp config:cache` again.
+
 ## v2.3.1 — 2026-11-29
 
 ### Security

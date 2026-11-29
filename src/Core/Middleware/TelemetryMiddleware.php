@@ -20,7 +20,7 @@ class TelemetryMiddleware implements MiddlewareInterface
 {
     public function handle(Request $request, callable $next): Response
     {
-        if (!Config::get('telemetry.enabled', true)) {
+        if (!Config::get('telemetry.enabled', false)) {
             return $next($request);
         }
 

@@ -96,3 +96,17 @@ Application::setBasePath('/path/to/app');
 ```
 
 When the framework is a dependency, the CLI is available as `vendor/bin/hexaphp`. Error pages fall back to the framework's own views when your app does not define `resources/views/errors/`.
+
+## Telemetry
+
+Request tracing is off by default. Turn it on with:
+
+```ini
+TELEMETRY_ENABLED=true
+OTEL_EXPORTER=otlp                       # or log
+OTEL_EXPORTER_OTLP_ENDPOINT=http://collector:4318/v1/traces
+OTEL_SERVICE_NAME=my-app
+TELEMETRY_TRACE_QUERIES=false            # one span per SQL query when true
+```
+
+Each request gets a span and an `X-Trace-Id` response header. The `otlp` exporter sends spans to an OpenTelemetry collector (Jaeger, Grafana Tempo, Zipkin). The `log` exporter writes one debug line per request to the log, which is fine for local debugging but grows the log file quickly in production. Measured with FrankenPHP in worker mode, the `log` exporter cut throughput on a JSON route by about a third.

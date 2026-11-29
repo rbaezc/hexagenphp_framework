@@ -58,7 +58,7 @@ class Telemetry
      */
     public static function trace(string $name, callable $callback, array $attributes = []): mixed
     {
-        if (!Config::get('telemetry.enabled', true)) {
+        if (!Config::get('telemetry.enabled', false)) {
             return $callback();
         }
 
