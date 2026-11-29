@@ -31,7 +31,7 @@ export default defineConfig({
       { text: 'Features', link: '/features/routing' },
       { text: 'CLI', link: '/cli/' },
       {
-        text: 'v2.1.1',
+        text: 'v2.2.0',
         items: [
           { text: 'Changelog', link: 'https://github.com/rbaezc/hexagenphp_framework/blob/main/CHANGELOG.md' },
           { text: 'Packagist', link: 'https://packagist.org/packages/rbaezc/hexagenphp-framework' },
@@ -77,6 +77,7 @@ export default defineConfig({
             { text: 'Middleware', link: '/features/middleware' },
             { text: 'Validation', link: '/features/validation' },
             { text: 'HTTP Client', link: '/features/http-client' },
+            { text: 'gRPC (experimental)', link: '/features/grpc' },
           ],
         },
         {

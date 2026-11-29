@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v2.2.0 — 2026-11-29
 
 ### Security
 - **gRPC skipped every middleware.** Any request with `Content-Type: application/grpc`, on any URL, reached the service without authentication, rate limiting or security headers. gRPC is now **off by default** (`GRPC_ENABLED=false`) and, when enabled, runs through the global middlewares. Routes only accept identifiers (no magic methods or backslashes), only public methods are called, and errors no longer expose the exception message.
@@ -23,6 +23,7 @@
 ### Project
 - English README with badges, plus `LICENSE` (MIT), `CONTRIBUTING.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md`, issue templates and a pull request template. The changelog is now in English.
 - `docs/node_modules` is no longer tracked.
+- New docs page: [gRPC (experimental)](https://rbaezc.github.io/hexagenphp_framework/features/grpc).
 
 ### Upgrading
 - If you use gRPC, set `GRPC_ENABLED=true` and, if your services use POST with CSRF enabled, add their routes to `csrf.except`.
