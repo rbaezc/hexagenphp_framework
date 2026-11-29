@@ -4,7 +4,7 @@ namespace HexaGen\Core\Database;
 use PDO;
 
 #[\AllowDynamicProperties]
-abstract class Model
+abstract class Model implements \JsonSerializable
 {
     use Traits\HasCasts;
     use Traits\HasScopes;
@@ -59,6 +59,16 @@ abstract class Model
             return $snake . 'es';
         }
         return $snake . 's';
+    }
+
+    /**
+     * json_encode() (and so JsonResponse / $this->json()) uses toArray(), which
+     * applies $hidden, $visible, $casts and $appends. Without this, json_encode()
+     * would read the public properties directly and expose hidden fields.
+     */
+    public function jsonSerialize(): array
+    {
+        return $this->toArray();
     }
 
     public function getRouteKeyName(): string

@@ -1,6 +1,6 @@
 <?php
 /**
- * Telemetry / Observabilidad Configuration
+ * Telemetry / Observability Configuration
  *
  * Controls request tracing, metrics and span export.
  *

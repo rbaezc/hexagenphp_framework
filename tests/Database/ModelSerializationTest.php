@@ -76,4 +76,26 @@ class ModelSerializationTest extends DatabaseTestCase
             $this->assertArrayNotHasKey($internal, $found->toArray());
         }
     }
+
+    public function test_json_responses_with_models_respect_hidden(): void
+    {
+        RDocument::create(['title' => 'a', 'password' => 'HASH', 'secret' => 'shh', 'meta' => ['k' => 1]]);
+        $found = RDocument::find(1);
+
+        // What a controller does with $this->json([...]): the model goes through json_encode().
+        $responses = [
+            'model'      => new \Symfony\Component\HttpFoundation\JsonResponse($found),
+            'array'      => new \Symfony\Component\HttpFoundation\JsonResponse(['items' => RDocument::all()]),
+            'collection' => new \Symfony\Component\HttpFoundation\JsonResponse(new \HexaGen\Core\Support\Collection([$found])),
+            'paginator'  => RDocument::query()->paginate(10)->toJson(),
+        ];
+
+        foreach ($responses as $case => $response) {
+            $body = $response->getContent();
+            $this->assertStringNotContainsString('HASH', $body, $case);
+            $this->assertStringNotContainsString('"hidden"', $body, $case);
+            $this->assertStringContainsString('"shh"', $body, "{$case}: casts are applied");
+            $this->assertStringContainsString('"meta":{"k":1}', $body, "{$case}: casts are applied");
+        }
+    }
 }

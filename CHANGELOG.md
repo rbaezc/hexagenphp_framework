@@ -1,5 +1,13 @@
 # Changelog
 
+## v2.3.1 — 2026-11-29
+
+### Security
+- **JSON responses exposed `$hidden` attributes.** `toArray()` and `toJson()` applied `$hidden`, but a model passed straight to `json()`, `JsonResponse`, `json_encode()`, a `Collection` or a `Paginator` was encoded from its public properties. A controller returning `$this->json(['users' => User::all()])`, the pattern `make:slice` generates, sent password hashes and any other hidden column to the client. `Model` now implements `JsonSerializable` through `toArray()`, so `$hidden`, `$visible`, `$casts` and `$appends` apply everywhere. Upgrade if any model has `$hidden` and is returned in a JSON response.
+
+### Fixed
+- The last Spanish texts in `server:start` and `config/telemetry.php` are in English.
+
 ## v2.3.0 — 2026-11-29
 
 ### Added

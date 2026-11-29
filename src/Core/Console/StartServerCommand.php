@@ -71,7 +71,7 @@ class StartServerCommand extends Command
             }
         }
 
-        $io->title('HexaGen PHP Framework - Servidor de Desarrollo');
+        $io->title('HexaGen PHP - Development Server');
         $io->text("Starting FrankenPHP in worker mode...");
         $io->text("Host: <info>http://$host:$port</info>");
         $io->text("Worker Script: <info>public/index.php</info>");
@@ -96,7 +96,7 @@ class StartServerCommand extends Command
         }
 
         $commandString = implode(' ', $cmd);
-        $io->note("Ejecutando: $commandString");
+        $io->note("Running: $commandString");
 
         chdir($projectDir);
         
