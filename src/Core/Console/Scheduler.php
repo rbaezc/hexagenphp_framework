@@ -27,7 +27,8 @@ class Scheduler
     public static function command(string $command): ScheduledTask
     {
         $task = new ScheduledTask(function() use ($command) {
-            passthru("php " . dirname(__DIR__, 3) . "/hexaphp $command");
+            $cli = escapeshellarg(PHP_BINARY) . ' ' . escapeshellarg(\HexaGen\Core\Application::basePath('hexaphp'));
+            passthru("{$cli} {$command}");
         });
         $task->setDescription($command);
         self::$tasks[] = $task;

@@ -21,7 +21,7 @@ class DbSeedCommand extends Command
         $io    = new SymfonyStyle($input, $output);
         $class = $input->getOption('class');
 
-        $seedersDir = dirname(__DIR__, 3) . '/database/seeders';
+        $seedersDir = \HexaGen\Core\Application::basePath() . '/database/seeders';
 
         // Load all seeder files
         foreach (glob($seedersDir . '/*.php') as $file) {

@@ -29,7 +29,7 @@ class CacheManager
             'array' => new ArrayCache(),
             'redis' => new RedisCache($config),
             default => new FileCache(
-                $config['path'] ?? (dirname(__DIR__, 3) . '/var/cache/data')
+                $config['path'] ?? (\HexaGen\Core\Application::basePath() . '/var/cache/data')
             ),
         };
 

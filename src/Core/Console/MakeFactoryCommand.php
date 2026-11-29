@@ -27,7 +27,7 @@ class MakeFactoryCommand extends Command
         }
 
         $model    = str_replace('Factory', '', $name);
-        $dir      = dirname(__DIR__, 3) . '/database/factories';
+        $dir      = \HexaGen\Core\Application::basePath() . '/database/factories';
         $filePath = $dir . '/' . $name . '.php';
 
         if (!is_dir($dir)) {

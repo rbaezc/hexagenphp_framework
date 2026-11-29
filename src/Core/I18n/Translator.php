@@ -49,7 +49,7 @@ class Translator
         [$file, $item] = array_pad(explode('.', $key, 2), 2, null);
 
         if (!isset(static::$loaded[$locale][$file])) {
-            $path = dirname(__DIR__, 3) . "/lang/{$locale}/{$file}.php";
+            $path = \HexaGen\Core\Application::basePath() . "/lang/{$locale}/{$file}.php";
             static::$loaded[$locale][$file] = file_exists($path) ? (require $path) : [];
         }
 

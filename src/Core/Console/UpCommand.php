@@ -17,7 +17,7 @@ class UpCommand extends Command
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $io   = new SymfonyStyle($input, $output);
-        $file = dirname(__DIR__, 3) . '/storage/framework/maintenance.php';
+        $file = \HexaGen\Core\Application::basePath() . '/storage/framework/maintenance.php';
 
         if (file_exists($file)) {
             unlink($file);

@@ -17,8 +17,8 @@ class ConfigCacheCommand extends Command
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $io        = new SymfonyStyle($input, $output);
-        $configDir = dirname(__DIR__, 3) . '/config';
-        $cacheFile = dirname(__DIR__, 3) . '/bootstrap/cache/config.php';
+        $configDir = \HexaGen\Core\Application::basePath() . '/config';
+        $cacheFile = \HexaGen\Core\Application::basePath() . '/bootstrap/cache/config.php';
 
         if (!is_dir(dirname($cacheFile))) {
             mkdir(dirname($cacheFile), 0755, true);

@@ -1,7 +1,9 @@
 #!/usr/bin/env php
 <?php
 
-require_once __DIR__ . '/vendor/autoload.php';
+// Works from this repository, from an app's own copy, and as vendor/bin/hexaphp.
+require_once $GLOBALS['_composer_autoload_path']
+    ?? (is_file(__DIR__ . '/vendor/autoload.php') ? __DIR__ . '/vendor/autoload.php' : __DIR__ . '/../../autoload.php');
 
 use Symfony\Component\Console\Application;
 use HexaGen\Core\Console\MakeSliceCommand;

@@ -35,6 +35,7 @@
         "aws/aws-sdk-php": "Required for the S3 storage driver (^3.0)",
         "ext-pcntl": "Required for graceful schedule:work daemon shutdown"
     },
+    "bin": ["hexaphp"],
     "autoload": {
         "files": [
             "src/Core/Helpers.php"

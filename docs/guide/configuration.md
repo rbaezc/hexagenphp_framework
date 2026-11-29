@@ -73,3 +73,26 @@ Always run `config:cache` before deploying to production.
 | `config/mail.php` | `mail` | Driver, SMTP settings |
 | `config/queue.php` | `queue` | Driver, connection |
 | `config/rate-limiting.php` | `rate-limiting` | Max attempts, decay |
+
+## Application paths
+
+Every path the framework uses (`.env`, `config/`, `src/Slices/`, `database/`, `resources/views/`, `lang/`, `storage/`, `public/`) is resolved against the **application root**. By default that is the root Composer package: this repository when you work on the framework itself, or your app when the framework is installed in `vendor/`.
+
+```php
+use HexaGen\Core\Application;
+
+Application::basePath();               // /var/www/my-app
+Application::basePath('database');     // /var/www/my-app/database
+Application::configPath('app.php');    // /var/www/my-app/config/app.php
+Application::slicesPath('Flights');    // /var/www/my-app/src/Slices/Flights
+Application::storagePath('logs');      // /var/www/my-app/storage/logs
+Application::frameworkPath();          // where HexaGen PHP itself is installed
+```
+
+To use a different root (for example in tests), set it before booting the kernel:
+
+```php
+Application::setBasePath('/path/to/app');
+```
+
+When the framework is a dependency, the CLI is available as `vendor/bin/hexaphp`. Error pages fall back to the framework's own views when your app does not define `resources/views/errors/`.

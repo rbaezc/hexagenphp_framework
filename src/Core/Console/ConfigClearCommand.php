@@ -17,7 +17,7 @@ class ConfigClearCommand extends Command
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $io        = new SymfonyStyle($input, $output);
-        $cacheFile = dirname(__DIR__, 3) . '/bootstrap/cache/config.php';
+        $cacheFile = \HexaGen\Core\Application::basePath() . '/bootstrap/cache/config.php';
 
         if (file_exists($cacheFile)) {
             unlink($cacheFile);

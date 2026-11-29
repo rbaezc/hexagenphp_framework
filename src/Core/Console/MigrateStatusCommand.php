@@ -25,7 +25,7 @@ class MigrateStatusCommand extends Command
                    ->fetchAll(\PDO::FETCH_COLUMN);
         $ranSet = array_flip($ran);
 
-        $migrationsPath = dirname(__DIR__, 3) . '/database/migrations';
+        $migrationsPath = \HexaGen\Core\Application::basePath() . '/database/migrations';
         $files = glob($migrationsPath . '/*.php') ?: [];
         sort($files);
 

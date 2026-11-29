@@ -159,7 +159,7 @@ class Kernel
 
         // Validate required environment variables before doing anything else
         // Carga .env (sin sobrescribir variables del sistema) antes de validar.
-        \HexaGen\Core\Bootstrap\EnvLoader::load(dirname(__DIR__, 2) . '/.env');
+        \HexaGen\Core\Bootstrap\EnvLoader::load(\HexaGen\Core\Application::basePath() . '/.env');
         \HexaGen\Core\Bootstrap\EnvironmentValidator::fromConfig();
 
         // Register core services
@@ -227,7 +227,7 @@ class Kernel
      */
     private function discoverProviders(): void
     {
-        $installedJson = dirname(__DIR__, 2) . '/vendor/composer/installed.json';
+        $installedJson = \HexaGen\Core\Application::basePath() . '/vendor/composer/installed.json';
         if (!file_exists($installedJson)) {
             return;
         }
@@ -273,7 +273,7 @@ class Kernel
      */
     private function loadSlices(): void
     {
-        $slicesDir = dirname(__DIR__) . '/Slices';
+        $slicesDir = \HexaGen\Core\Application::basePath('src/Slices');
         if (!is_dir($slicesDir)) {
             return;
         }
@@ -655,7 +655,7 @@ class Kernel
     {
         // 1. Locate the component class by scanning Slices
         $componentClass = null;
-        $slicesDir = dirname(__DIR__) . '/Slices';
+        $slicesDir = \HexaGen\Core\Application::basePath('src/Slices');
         if (is_dir($slicesDir)) {
             $dirs = glob($slicesDir . '/*', GLOB_ONLYDIR);
             foreach ($dirs as $dir) {

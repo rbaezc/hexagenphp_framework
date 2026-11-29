@@ -20,7 +20,7 @@ class MakeResourceCommand extends Command
     {
         $io   = new SymfonyStyle($input, $output);
         $name = ucfirst($input->getArgument('name'));
-        $dir  = dirname(__DIR__, 4) . '/src/Resources';
+        $dir  = \HexaGen\Core\Application::basePath() . '/src/Resources';
         if (!is_dir($dir)) mkdir($dir, 0755, true);
         $file = "$dir/$name.php";
         if (file_exists($file)) { $io->error("$name ya existe."); return Command::FAILURE; }

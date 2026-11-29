@@ -20,7 +20,7 @@ class MakeEventCommand extends Command
     {
         $io   = new SymfonyStyle($input, $output);
         $name = ucfirst($input->getArgument('name'));
-        $dir  = dirname(__DIR__, 4) . '/src/Events';
+        $dir  = \HexaGen\Core\Application::basePath() . '/src/Events';
         if (!is_dir($dir)) mkdir($dir, 0755, true);
 
         // Event

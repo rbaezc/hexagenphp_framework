@@ -21,7 +21,7 @@ class MakeMigrationCommand extends Command
         $io   = new SymfonyStyle($input, $output);
         $name = strtolower($input->getArgument('name'));
 
-        $migrationsDir = dirname(__DIR__, 3) . '/database/migrations';
+        $migrationsDir = \HexaGen\Core\Application::basePath() . '/database/migrations';
         if (!is_dir($migrationsDir)) {
             mkdir($migrationsDir, 0755, true);
         }

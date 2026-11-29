@@ -67,7 +67,7 @@ class DatabaseConnection
         if ($database === ':memory:' || str_starts_with($database, '/') || str_contains($database, ':')) {
             $path = $database;
         } else {
-            $path = dirname(__DIR__, 3) . '/' . ltrim($database, '/');
+            $path = \HexaGen\Core\Application::basePath() . '/' . ltrim($database, '/');
             if (!str_ends_with($path, '.sqlite')) {
                 $path .= '.sqlite';
             }

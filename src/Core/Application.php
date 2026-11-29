@@ -5,16 +5,56 @@ class Application
 {
     private static string $version = '1.0.0';
     private static string $basePath = '';
+    private static ?string $detectedBasePath = null;
 
+    /**
+     * Sets the application root (where .env, config/, src/Slices/, storage/... live).
+     * Pass an empty string to go back to automatic detection.
+     */
     public static function setBasePath(string $path): void
     {
-        static::$basePath = rtrim($path, DIRECTORY_SEPARATOR);
+        static::$basePath = rtrim($path, '/\\');
     }
 
+    /**
+     * The application root. Unless set explicitly, it is the root Composer package:
+     * this repository when you work on the framework, or your app when the framework
+     * is installed in vendor/.
+     */
     public static function basePath(string $path = ''): string
     {
-        $base = static::$basePath ?: dirname(__DIR__, 2);
-        return $path ? $base . DIRECTORY_SEPARATOR . ltrim($path, DIRECTORY_SEPARATOR) : $base;
+        $base = static::$basePath ?: static::detectBasePath();
+        return $path ? $base . DIRECTORY_SEPARATOR . ltrim($path, '/\\') : $base;
+    }
+
+    /** Where the framework itself is installed (its own resources, stubs and views). */
+    public static function frameworkPath(string $path = ''): string
+    {
+        $base = dirname(__DIR__, 2);
+        return $path ? $base . DIRECTORY_SEPARATOR . ltrim($path, '/\\') : $base;
+    }
+
+    public static function slicesPath(string $path = ''): string
+    {
+        $slices = static::basePath('src/Slices');
+        return $path ? $slices . DIRECTORY_SEPARATOR . ltrim($path, '/\\') : $slices;
+    }
+
+    private static function detectBasePath(): string
+    {
+        if (static::$detectedBasePath !== null) {
+            return static::$detectedBasePath;
+        }
+
+        $detected = null;
+        if (class_exists(\Composer\InstalledVersions::class)) {
+            $root = \Composer\InstalledVersions::getRootPackage()['install_path'] ?? null;
+            if (is_string($root) && ($real = realpath($root)) !== false) {
+                $detected = $real;
+            }
+        }
+
+        return static::$detectedBasePath = $detected ?? static::frameworkPath();
     }
 
     public static function storagePath(string $path = ''): string

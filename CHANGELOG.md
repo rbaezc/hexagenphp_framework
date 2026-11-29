@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased
+
+### Added
+- **The framework can be installed as a dependency.** Every path (`.env`, `config/`, `src/Slices/`, `database/`, views, `lang/`, `storage/`, `public/`, the config cache) is resolved through `Application::basePath()`, which defaults to the root Composer package. Before, they were computed from the framework's own folder, so an app with the framework in `vendor/` could not find its slices or its `.env`.
+- `Application::frameworkPath()` and `Application::slicesPath()`.
+- `hexaphp` is published as a Composer binary (`vendor/bin/hexaphp`).
+- Error pages fall back to the framework's views when the app has no `resources/views/errors/`.
+
+### Fixed
+- `make:model`, `make:controller`, `make:event`, `make:job`, `make:mail`, `make:middleware`, `make:notification`, `make:provider`, `make:request`, `make:resource` and `make:test` wrote their files one folder **above** the project. The default `Storage` root had the same problem.
+- `make:controller --slice` created `Controllers/` while `make:slice` and the gRPC router use `Controller/`.
+- `Scheduler::command()` ran `php` from `PATH` without quoting the script path; it now uses the running PHP binary and quotes both.
+
 ## v2.2.0 — 2026-11-29
 
 ### Security

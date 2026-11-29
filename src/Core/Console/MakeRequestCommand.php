@@ -20,7 +20,7 @@ class MakeRequestCommand extends Command
     {
         $io   = new SymfonyStyle($input, $output);
         $name = ucfirst($input->getArgument('name'));
-        $dir  = dirname(__DIR__, 4) . '/src/Requests';
+        $dir  = \HexaGen\Core\Application::basePath() . '/src/Requests';
 
         if (!is_dir($dir)) {
             mkdir($dir, 0755, true);
