@@ -48,7 +48,7 @@ The `items` table and its 10,000 rows are created by `db/init.sql`, so the datab
   - The Symfony runtime does not restart workers.
 - **Warm-up and rounds.** Each endpoint gets 10 seconds of load that is not recorded, followed by a 30-second measured run with 64 connections. This repeats for 3 rounds, with the frameworks alternating inside each round so a slow moment on the host does not hit only one of them. The report shows the median round and the range.
 
-The script reports requests per second, p50 and p99 latency, errors (non-2xx responses and socket errors), and the app container's memory after each run.
+Each report lists the exact PHP, FrankenPHP and package versions under test. The script reports requests per second, p50 and p99 latency, errors (non-2xx responses and socket errors), and the app container's memory after each run.
 
 ## Tuning a run
 
@@ -60,6 +60,7 @@ The script reports requests per second, p50 and p99 latency, errors (non-2xx res
 | `DURATION` / `WARMUP` | `30s` / `10s` | Measured run and warm-up |
 | `CONNECTIONS` / `THREADS` | `64` / `2` | `wrk` settings |
 | `WORKERS` | `4` | FrankenPHP workers per app |
+| `CACHE` | `0` | `1` reuses the built images instead of installing the latest releases |
 | `APP_CPUS` / `DB_CPUS` / `LOADER_CPUS` | `4` / `2` / `2` | CPU limits |
 
 ## On GitHub Actions
