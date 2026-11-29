@@ -17,6 +17,8 @@ use PHPUnit\Framework\TestCase;
  *
  *   HEXAGEN_TEST_MYSQL="host=127.0.0.1;port=3306;dbname=hexagen_test;charset=utf8mb4"
  *   HEXAGEN_TEST_MYSQL_USER=root HEXAGEN_TEST_MYSQL_PASSWORD=secreto
+ *
+ *   HEXAGEN_TEST_MARIADB=... (mismo formato que MySQL; subclases *MariadbTest)
  */
 abstract class DatabaseTestCase extends TestCase
 {
@@ -56,15 +58,20 @@ abstract class DatabaseTestCase extends TestCase
             \PDO::ATTR_DEFAULT_FETCH_MODE => \PDO::FETCH_ASSOC,
         ];
 
-        $servers = ['pgsql' => ['HEXAGEN_TEST_PGSQL', 'PostgreSQL'], 'mysql' => ['HEXAGEN_TEST_MYSQL', 'MySQL']];
+        // driver de prueba => [variable de entorno, nombre, prefijo PDO]
+        $servers = [
+            'pgsql'   => ['HEXAGEN_TEST_PGSQL', 'PostgreSQL', 'pgsql'],
+            'mysql'   => ['HEXAGEN_TEST_MYSQL', 'MySQL', 'mysql'],
+            'mariadb' => ['HEXAGEN_TEST_MARIADB', 'MariaDB', 'mysql'], // MariaDB usa pdo_mysql
+        ];
         if (isset($servers[static::$driver])) {
-            [$env, $label] = $servers[static::$driver];
+            [$env, $label, $pdoDriver] = $servers[static::$driver];
             $dsn = getenv($env);
             if (!$dsn) {
                 static::markTestSkipped("Define $env para probar contra $label.");
             }
             return new \PDO(
-                static::$driver . ':' . $dsn,
+                $pdoDriver . ':' . $dsn,
                 getenv($env . '_USER') ?: null,
                 getenv($env . '_PASSWORD') ?: null,
                 $options

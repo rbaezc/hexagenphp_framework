@@ -2,15 +2,28 @@
 
 ## Sin publicar
 
+### Seguridad
+- **gRPC se saltaba todos los middlewares.** Cualquier petición con `Content-Type: application/grpc`, en cualquier URL, llegaba al servicio sin pasar por autenticación, rate limit ni cabeceras de seguridad. Ahora gRPC está **desactivado por defecto** (`GRPC_ENABLED=false`) y, cuando se activa, pasa por los middlewares globales. Las rutas solo aceptan identificadores (no métodos mágicos ni barras invertidas), solo se llaman métodos públicos y los errores ya no exponen el mensaje de la excepción.
+- **Caché firmada.** `FileCache` y `RedisCache` usaban `unserialize()` sin restricción: quien pudiera escribir en `var/cache` o en Redis podía inyectar objetos PHP. Ahora los valores se guardan como `hgc1:<base64>:<hmac>` y lo que no tenga firma válida se trata como un fallo de caché.
+- **`APP_KEY` se leía de forma distinta en cada sitio.** `.env.example` pide 64 caracteres hexadecimales, pero el cast `encrypted` aplicaba `base64_decode()` sobre ese valor y cifraba con una clave distinta y más débil. La nueva clase `Security\AppKey` acepta `base64:…`, 64 hexadecimales o una frase de 32+ caracteres y siempre entrega 32 bytes. Los datos cifrados antes se siguen leyendo (se prueba la clave antigua si la nueva no corresponde).
+
 ### Nuevo
 - `QueryBuilder::whereLike()`, `orWhereLike()` y `whereNotLike()`: LIKE con el mismo resultado en todos los motores. Por defecto no distingue mayúsculas (`ILIKE` en PostgreSQL); con `caseSensitive: true` usa `LIKE` / `LIKE BINARY` / `GLOB`. Antes no había forma portable: `where($col, $p, 'LIKE')` distingue mayúsculas solo en PostgreSQL y `ILIKE` no estaba permitido como operador.
 
 ### Corregido
+- gRPC: el método recibía el marco completo (5 bytes de cabecera + mensaje) y no podía decodificar el protobuf; ahora recibe solo el mensaje. Los servicios globales `HexaGen\Grpc\*` solo se encontraban si estaban registrados en el contenedor.
+- Cron: se admiten rangos (`1-5`), rangos con paso (`0-30/10`), listas con rangos (`8-10,18`) y el 7 como domingo. `5/10` significa «desde el 5, cada 10» (antes se trataba como `*/10`). Una expresión inválida lanza `InvalidArgumentException`.
+- `RedisCache::get()` devuelve el entero después de `increment()` (antes intentaba deserializarlo).
 - `make:slice` creaba la tabla con SQL de SQLite (`AUTOINCREMENT`) y fallaba en silencio en MySQL y PostgreSQL. Ahora usa el Schema Builder y avisa si no pudo crearla.
 - Documentación del Query Builder: `where()` recibe `(columna, valor, operador)`, `whereBetween()` recibe `(columna, min, max)`, `whereRaw()` usa marcadores con nombre, `pluck()` acepta una sola columna y el paginador expone `hasMore()`.
 
 ### Pruebas y CI
-- Los tests de base de datos también corren contra MySQL (`*MysqlTest`, con `HEXAGEN_TEST_MYSQL`); el workflow añade un servicio MySQL 8.4.
+- Los tests de base de datos también corren contra MySQL (`*MysqlTest`, con `HEXAGEN_TEST_MYSQL`) y MariaDB (`*MariadbTest`, con `HEXAGEN_TEST_MARIADB`); el workflow añade servicios MySQL 8.4 y MariaDB 11.4.
+
+### Actualizar
+- Si usas gRPC, define `GRPC_ENABLED=true` y, si tus servicios usan POST con CSRF activo, añade sus rutas a `csrf.except`.
+- La caché existente se descarta una vez (formato anterior sin firma). No se pierden datos, solo se vuelve a calcular.
+- `APP_KEY` es obligatoria para usar la caché.
 
 ## v2.1.1 — 2026-11-27
 

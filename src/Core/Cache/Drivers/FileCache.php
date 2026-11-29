@@ -1,6 +1,8 @@
 <?php
 namespace HexaGen\Core\Cache\Drivers;
 
+use HexaGen\Core\Cache\CachePayload;
+
 class FileCache
 {
     private string $path;
@@ -20,7 +22,13 @@ class FileCache
             return $default;
         }
 
-        $data = unserialize(file_get_contents($file));
+        // Solo se aceptan entradas firmadas (CachePayload): una entrada con otro
+        // formato o alterada se descarta como si no existiera.
+        [$found, $data] = CachePayload::decode((string) @file_get_contents($file));
+        if (!$found || !is_array($data) || !array_key_exists('value', $data)) {
+            @unlink($file);
+            return $default;
+        }
         if ($data['expires'] !== null && $data['expires'] < time()) {
             unlink($file);
             return $default;
@@ -31,7 +39,7 @@ class FileCache
 
     public function set(string $key, mixed $value, ?int $ttl = null): bool
     {
-        $data = serialize([
+        $data = CachePayload::encode([
             'value'   => $value,
             'expires' => $ttl !== null ? time() + $ttl : null,
         ]);
