@@ -50,6 +50,18 @@ Delete the folder and the feature is gone. Read the folder and you understand th
 - **Connect and gRPC-Web in pure PHP.** Serve `.proto` services to Go, TypeScript, Swift and Kotlin clients, or to `curl`, with no extension or proxy.
 - **Secure by default.** CSRF, security headers, bcrypt with rehash, hidden model attributes, and HMAC-signed queue and cache payloads.
 
+## Performance
+
+Same machine, FrankenPHP worker mode for all three, each with its own ORM against PostgreSQL. Requests per second ([full results and method](https://rbaezc.github.io/hexagenphp_framework/guide/benchmarks)):
+
+| | JSON | 1 row | 20 rows | Memory |
+|---|---:|---:|---:|---:|
+| **HexaGen PHP 2.4** | **12,710** | **4,022** | **3,570** | **41 MiB** |
+| Symfony 7.4 + Doctrine | 9,847 | 3,422 | 3,007 | ~46 MiB |
+| Laravel 12 + Octane | 2,229 | 1,529 | 1,287 | ~96 MiB |
+
+Measured on GitHub Actions with the [reproducible setup in `bench/`](bench/). Run `./run.sh` to check it on your own hardware.
+
 ## Quick start
 
 ```bash

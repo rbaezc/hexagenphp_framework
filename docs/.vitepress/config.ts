@@ -48,6 +48,7 @@ export default defineConfig({
             { text: 'Architecture', link: '/guide/architecture' },
             { text: 'Configuration', link: '/guide/configuration' },
             { text: 'Worker Mode (FrankenPHP)', link: '/guide/worker-mode' },
+            { text: 'Benchmarks', link: '/guide/benchmarks' },
           ],
         },
         {

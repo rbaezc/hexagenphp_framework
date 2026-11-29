@@ -32,7 +32,11 @@ to_ms() { # wrk prints 812.00us / 1.23ms / 1.02s
 }
 
 echo "Building images..."
-compose --profile hexagen --profile laravel --profile symfony --profile loader build -q
+# --no-cache so every run installs the latest release of each framework.
+# CACHE=1 reuses the previous images (faster, but the versions may be old).
+build_flags="--pull --no-cache"
+[ "${CACHE:-0}" = 1 ] && build_flags=""
+compose --profile hexagen --profile laravel --profile symfony --profile loader build -q $build_flags
 compose up -d --wait db
 
 echo "round,framework,endpoint,requests_per_sec,p50_ms,p99_ms,errors,memory_mib" > "$CSV"
@@ -51,6 +55,15 @@ for round in $(seq 1 "$ROUNDS"); do
             echo "${fw} did not start:" >&2
             compose --profile "$fw" logs --tail 50 "$fw" >&2
             exit 1
+        fi
+
+        if [ "$round" = 1 ]; then
+            # Exact versions under test, for the report.
+            versions=$(compose --profile "$fw" exec -T "$fw" sh -c \
+                'echo "php $(php -r "echo PHP_VERSION;")"; frankenphp version | awk "{print \"frankenphp \" \$2}"; composer show 2>/dev/null' \
+                | awk '$1 ~ /^(php|frankenphp|rbaezc\/hexagenphp-framework|rbaezc\/hexagen-app|laravel\/framework|laravel\/octane|symfony\/framework-bundle|symfony\/http-kernel|doctrine\/orm|runtime\/frankenphp-symfony)$/ { printf "%s%s %s", sep, $1, $2; sep = ", " }')
+            echo "   versions: ${versions}"
+            echo "${fw}|${versions}" >> "results/${STAMP}.versions"
         fi
 
         for ep in $ENDPOINTS; do
@@ -109,6 +122,12 @@ median_table() {
     echo "| Framework | Endpoint | Requests/s | Range | p50 (ms) | p99 (ms) | Errors | Memory (MiB) |"
     echo "|---|---|---:|---:|---:|---:|---:|---:|"
     median_table
+    if [ -f "results/${STAMP}.versions" ]; then
+        echo
+        echo "Versions:"
+        echo
+        awk -F'|' '{ printf "- **%s**: %s\n", $1, $2 }' "results/${STAMP}.versions"
+    fi
 } > "$OUT"
 
 echo
