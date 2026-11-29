@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/rbaezc/hexagenphp_framework/actions/workflows/tests.yml"><img src="https://github.com/rbaezc/hexagenphp_framework/actions/workflows/tests.yml/badge.svg" alt="Tests"></a>
+  <a href="https://github.com/rbaezc/hexagenphp_framework/actions/workflows/tests.yml"><img src="https://github.com/rbaezc/hexagenphp_framework/actions/workflows/tests.yml/badge.svg?branch=main&event=push" alt="Tests"></a>
   <a href="https://packagist.org/packages/rbaezc/hexagenphp-framework"><img src="https://img.shields.io/packagist/v/rbaezc/hexagenphp-framework" alt="Latest version"></a>
   <a href="https://packagist.org/packages/rbaezc/hexagenphp-framework"><img src="https://img.shields.io/packagist/php-v/rbaezc/hexagenphp-framework" alt="PHP version"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT license"></a>
