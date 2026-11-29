@@ -1,5 +1,25 @@
 # Changelog
 
+## Unreleased
+
+### Added
+- **Connect and gRPC-Web, in pure PHP.** With `GRPC_ENABLED=true`, the same service class answers Connect (`application/proto` and `application/json`), gRPC-Web (binary, `+json` and `-text`) and gRPC. No extension, Go toolchain or proxy is needed. Verified with the official connect-go client in every protocol and codec. Connect calls also work with plain `curl`.
+- **Typed service methods.** `Search(SearchRequest $request): SearchReply` with `google/protobuf` classes: the framework decodes and encodes binary protobuf or JSON, depending on the client. Methods typed `string` keep working. A parameter typed `Request` receives the HTTP request.
+- `HexaGen\Core\Rpc\RpcException` and the `Code` enum, to answer with a status code and a message that is safe to send to the client.
+- gzip-compressed requests, and a 4 MB message limit (`grpc.max_message_bytes`).
+
+### Changed
+- When a global middleware rejects an RPC call (401, 419, 429...), the client now gets the matching RPC status (`unauthenticated`, `permission_denied`, `resource_exhausted`) instead of a plain HTTP error it cannot read.
+- RPC calls skip the CSRF check: their content types are not CORS-safelisted, so cross-site forms cannot send them. The `csrf.except` entries for gRPC paths are no longer needed.
+- Static methods are never called as RPC methods. Before, any callable public method was.
+
+### Fixed
+- `cors.exposed_headers` was ignored: `Access-Control-Expose-Headers` was never sent.
+- CORS preflight requests to RPC paths answered 404, so browsers could not call RPC services. With RPC enabled, the CORS middleware also allows the Connect and gRPC-Web request headers and exposes `Grpc-Status` and `Grpc-Message`.
+
+### Docs
+- The gRPC page becomes "RPC: Connect, gRPC-Web, gRPC", with typed services, clients, errors, CORS and limits. Successful replies to strict gRPC clients still need HTTP/2 trailers, which PHP cannot write; the page explains this and recommends Connect or gRPC-Web clients.
+
 ## v2.4.0 — 2026-11-29
 
 ### Changed

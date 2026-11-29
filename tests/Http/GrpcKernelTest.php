@@ -1,6 +1,6 @@
 <?php
 namespace HexaGen\Grpc {
-    /** Servicio gRPC de prueba: /TestEcho/Say devuelve el mensaje recibido. */
+    /** Test service: /TestEcho/Say returns the message it received. */
     final class TestEcho
     {
         public static ?string $received = null;
@@ -13,7 +13,12 @@ namespace HexaGen\Grpc {
 
         public function Boom(string $message): string
         {
-            throw new \RuntimeException('secreto interno');
+            throw new \RuntimeException('internal secret');
+        }
+
+        public static function Hidden(string $message): string
+        {
+            return 'static methods are never called';
         }
     }
 }
@@ -26,7 +31,7 @@ namespace Tests\Http {
     use Symfony\Component\HttpFoundation\Request;
     use Symfony\Component\HttpFoundation\Response;
 
-    /** Corta toda petición: prueba que gRPC pasa por los middlewares globales. */
+    /** Rejects every request: proves RPC calls go through the global middlewares. */
     final class DenyAllMiddleware
     {
         public function handle(Request $request, callable $next): Response
@@ -53,53 +58,56 @@ namespace Tests\Http {
             return Request::create($path, 'POST', [], [], [], ['CONTENT_TYPE' => 'application/grpc'], $frame);
         }
 
-        public function test_desactivado_por_defecto(): void
+        public function test_disabled_by_default(): void
         {
-            $response = (new Kernel())->handle($this->grpc('/TestEcho/Say', 'hola'));
+            $response = (new Kernel())->handle($this->grpc('/TestEcho/Say', 'hello'));
 
-            $this->assertNull(TestEcho::$received, 'el servicio no debe ejecutarse');
+            $this->assertNull(TestEcho::$received, 'the service must not run');
             $this->assertNull($response->headers->get('grpc-status'));
         }
 
-        public function test_quita_el_marco_y_responde_enmarcado(): void
+        public function test_strips_the_frame_and_frames_the_reply(): void
         {
             putenv('GRPC_ENABLED=true');
-            $response = (new Kernel())->handle($this->grpc('/TestEcho/Say', 'hola'));
+            $response = (new Kernel())->handle($this->grpc('/TestEcho/Say', 'hello'));
 
-            $this->assertSame('hola', TestEcho::$received, 'el método recibe solo el mensaje, sin los 5 bytes del marco');
+            $this->assertSame('hello', TestEcho::$received, 'the method only receives the message, without the 5-byte frame header');
             $this->assertSame('0', $response->headers->get('grpc-status'));
-            $this->assertSame(pack('C', 0) . pack('N', 9) . 'echo:hola', $response->getContent());
+            $this->assertSame(pack('C', 0) . pack('N', 10) . 'echo:hello', $response->getContent());
         }
 
-        public function test_pasa_por_los_middlewares_globales(): void
+        public function test_goes_through_the_global_middlewares(): void
         {
             putenv('GRPC_ENABLED=true');
             $kernel = new Kernel();
             $kernel->addMiddleware(DenyAllMiddleware::class);
 
-            $response = $kernel->handle($this->grpc('/TestEcho/Say', 'hola'));
+            $response = $kernel->handle($this->grpc('/TestEcho/Say', 'hello'));
 
-            $this->assertSame(401, $response->getStatusCode());
             $this->assertNull(TestEcho::$received);
+            // The middleware's 401 becomes a status gRPC clients understand.
+            $this->assertSame('16', $response->headers->get('grpc-status'), 'UNAUTHENTICATED');
         }
 
-        public function test_rechaza_metodos_magicos_y_rutas_invalidas(): void
+        public function test_rejects_magic_methods_static_methods_and_invalid_paths(): void
         {
             putenv('GRPC_ENABLED=true');
             $kernel = new Kernel();
 
             $this->assertSame('3', $kernel->handle($this->grpc('/TestEcho/__construct', 'x'))->headers->get('grpc-status'));
             $this->assertSame('3', $kernel->handle($this->grpc('/Test%5CEcho/Say', 'x'))->headers->get('grpc-status'));
+            $this->assertSame('12', $kernel->handle($this->grpc('/TestEcho/Hidden', 'x'))->headers->get('grpc-status'));
+            $this->assertSame('12', $kernel->handle($this->grpc('/NoSuchService/Say', 'x'))->headers->get('grpc-status'));
             $this->assertSame('3', $kernel->handle(Request::create('/TestEcho/Say', 'POST', [], [], [], ['CONTENT_TYPE' => 'application/grpc'], 'ab'))->headers->get('grpc-status'));
         }
 
-        public function test_no_expone_el_mensaje_de_la_excepcion(): void
+        public function test_does_not_expose_the_exception_message(): void
         {
             putenv('GRPC_ENABLED=true');
             $response = (new Kernel())->handle($this->grpc('/TestEcho/Boom', 'x'));
 
             $this->assertSame('13', $response->headers->get('grpc-status'));
-            $this->assertStringNotContainsString('secreto', (string) $response->headers->get('grpc-message'));
+            $this->assertStringNotContainsString('secret', (string) $response->headers->get('grpc-message'));
         }
     }
 }

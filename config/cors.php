@@ -14,12 +14,12 @@ return [
     | Origins that may make cross-origin requests.
     | Use ['*'] only for fully public APIs without cookies/credentials.
     |
-    | Ejemplos:
-    |   ['https://miapp.com', 'https://admin.miapp.com']
+    | Examples:
+    |   ['https://app.example.com', 'https://admin.example.com']
     |   ['*']
     |
     | The value can be overridden with the environment variable:
-    |   CORS_ALLOWED_ORIGINS=https://miapp.com,https://admin.miapp.com
+    |   CORS_ALLOWED_ORIGINS=https://app.example.com,https://admin.example.com
     */
     'allowed_origins' => array_filter(
         array_map('trim', explode(',', getenv('CORS_ALLOWED_ORIGINS') ?: ''))
