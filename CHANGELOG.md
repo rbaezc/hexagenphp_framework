@@ -1,8 +1,9 @@
 # Changelog
 
-## Unreleased
+## v2.5.0 — 2026-11-29
 
 ### Added
+- **`make:grpc Slice`.** Creates the slice's `.proto` contract (`Proto/<slice>.proto`) and a typed handler (`Controller/<Slice>GrpcController.php`). When the slice has a model, the handler looks the row up and answers `not_found` when it is missing. The command runs `protoc` when it is installed, and otherwise prints the exact command. Generated classes go to `generated/Proto/` under the `Proto\` namespace. The command warns when `google/protobuf` or the autoload entry is missing.
 - **Connect and gRPC-Web, in pure PHP.** With `GRPC_ENABLED=true`, the same service class answers Connect (`application/proto` and `application/json`), gRPC-Web (binary, `+json` and `-text`) and gRPC. No extension, Go toolchain or proxy is needed. Verified with the official connect-go client in every protocol and codec. Connect calls also work with plain `curl`.
 - **Typed service methods.** `Search(SearchRequest $request): SearchReply` with `google/protobuf` classes: the framework decodes and encodes binary protobuf or JSON, depending on the client. Methods typed `string` keep working. A parameter typed `Request` receives the HTTP request.
 - `HexaGen\Core\Rpc\RpcException` and the `Code` enum, to answer with a status code and a message that is safe to send to the client.
@@ -15,7 +16,12 @@
 
 ### Fixed
 - `cors.exposed_headers` was ignored: `Access-Control-Expose-Headers` was never sent.
+- RPC calls to a multi-word slice with a lowercase proto package (`/orderitems.OrderItemService/...` for the `OrderItems` slice) did not find the slice. The lookup now ignores case.
 - CORS preflight requests to RPC paths answered 404, so browsers could not call RPC services. With RPC enabled, the CORS middleware also allows the Connect and gRPC-Web request headers and exposes `Grpc-Status` and `Grpc-Message`.
+
+### Upgrading
+- To use `make:grpc` in an existing app, run `composer require google/protobuf` and add `"Proto\\": "generated/Proto/"` to `autoload.psr-4`. Apps from `rbaezc/hexagen-app` 1.2 already have it.
+- `csrf.except` entries for gRPC paths can be removed.
 
 ### Docs
 - The gRPC page becomes "RPC: Connect, gRPC-Web, gRPC", with typed services, clients, errors, CORS and limits. Successful replies to strict gRPC clients still need HTTP/2 trailers, which PHP cannot write; the page explains this and recommends Connect or gRPC-Web clients.

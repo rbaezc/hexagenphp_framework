@@ -43,7 +43,7 @@ final class ServiceInvoker
         // Global service first, then the slice named by the first segment.
         $class = 'HexaGen\\Grpc\\' . $service;
         if (!$this->exists($class)) {
-            $slice = ucfirst(explode('.', $service)[0]);
+            $slice = self::sliceName(explode('.', $service)[0]);
             $class = "HexaGen\\Slices\\{$slice}\\Controller\\{$slice}GrpcController";
         }
         if (!$this->exists($class)) {
@@ -116,6 +116,28 @@ final class ServiceInvoker
         }
 
         return $message;
+    }
+
+    /**
+     * The slice folder for a proto package, ignoring case: protobuf packages are
+     * lowercase by convention ("orderitems"), slice folders are not ("OrderItems").
+     */
+    private static function sliceName(string $package): string
+    {
+        static $cache = [];
+        $slices = \HexaGen\Core\Application::basePath('src/Slices');
+        $key    = $slices . '|' . strtolower($package);
+        if (isset($cache[$key])) {
+            return $cache[$key];
+        }
+
+        foreach (glob($slices . '/*', GLOB_ONLYDIR) ?: [] as $dir) {
+            if (strtolower(basename($dir)) === strtolower($package)) {
+                return $cache[$key] = basename($dir);
+            }
+        }
+
+        return ucfirst($package); // not cached: the slice may be created later
     }
 
     private function exists(string $class): bool
