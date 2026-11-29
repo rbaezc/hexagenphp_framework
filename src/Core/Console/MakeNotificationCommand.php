@@ -20,7 +20,7 @@ class MakeNotificationCommand extends Command
     {
         $io   = new SymfonyStyle($input, $output);
         $name = ucfirst($input->getArgument('name'));
-        $dir  = dirname(__DIR__, 4) . '/src/Notifications';
+        $dir  = \HexaGen\Core\Application::basePath() . '/src/Notifications';
 
         if (!is_dir($dir)) {
             mkdir($dir, 0755, true);

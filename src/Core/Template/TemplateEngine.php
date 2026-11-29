@@ -10,14 +10,18 @@ class TemplateEngine
 
     public function __construct()
     {
-        $projectDir = dirname(dirname(dirname(__DIR__)));
+        $projectDir = \HexaGen\Core\Application::basePath();
         $loader     = new FilesystemLoader();
 
-        // 1. Register global views directory
-        foreach (['resources/views', 'views'] as $dir) {
-            $path = $projectDir . '/' . $dir;
-            if (is_dir($path)) {
-                $loader->addPath($path);
+        // 1. Register global views: the app first, then the framework's own views
+        //    (error pages, etc.) when the framework is installed in vendor/.
+        $roots = array_unique([$projectDir, \HexaGen\Core\Application::frameworkPath()]);
+        foreach ($roots as $root) {
+            foreach (['resources/views', 'views'] as $dir) {
+                $path = $root . '/' . $dir;
+                if (is_dir($path)) {
+                    $loader->addPath($path);
+                }
             }
         }
 

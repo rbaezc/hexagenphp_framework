@@ -29,7 +29,7 @@ class Storage
 
         return match ($config['driver']) {
             'local' => new LocalDriver(
-                $config['root'] ?? (dirname(__DIR__, 4) . '/storage/app'),
+                $config['root'] ?? (\HexaGen\Core\Application::basePath() . '/storage/app'),
                 $config['url']  ?? ''
             ),
             's3' => new S3Driver($config),

@@ -30,7 +30,7 @@ class StartServerCommand extends Command
         $isWindows = PHP_OS_FAMILY === 'Windows';
         $binName = $isWindows ? 'frankenphp.exe' : 'frankenphp';
         
-        $projectDir = dirname(dirname(dirname(__DIR__)));
+        $projectDir = \HexaGen\Core\Application::basePath();
         $frankenphpBin = $projectDir . DIRECTORY_SEPARATOR . $binName;
 
         // 1. Check if bin exists in project root

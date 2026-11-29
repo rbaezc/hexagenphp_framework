@@ -22,7 +22,7 @@ class MakeModelCommand extends Command
     {
         $io   = new SymfonyStyle($input, $output);
         $name = ucfirst($input->getArgument('name'));
-        $dir  = dirname(__DIR__, 4) . '/src/Models';
+        $dir  = \HexaGen\Core\Application::basePath() . '/src/Models';
 
         if (!is_dir($dir)) {
             mkdir($dir, 0755, true);

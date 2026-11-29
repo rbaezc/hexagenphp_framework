@@ -40,7 +40,7 @@ class EnvironmentValidator
      */
     public static function fromConfig(): void
     {
-        $configPath = dirname(__DIR__, 3) . '/config/env.php';
+        $configPath = \HexaGen\Core\Application::basePath() . '/config/env.php';
         if (!file_exists($configPath)) {
             return;
         }

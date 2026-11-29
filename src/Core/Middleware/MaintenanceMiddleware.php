@@ -9,7 +9,7 @@ class MaintenanceMiddleware implements MiddlewareInterface
 {
     public function handle(Request $request, callable $next): Response
     {
-        $file = dirname(__DIR__, 3) . '/storage/framework/maintenance.php';
+        $file = \HexaGen\Core\Application::basePath() . '/storage/framework/maintenance.php';
 
         if (!file_exists($file)) {
             return $next($request);

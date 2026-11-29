@@ -12,7 +12,7 @@ class Config
         // Load the bootstrap cache once per process
         if (!static::$bootstrapChecked) {
             static::$bootstrapChecked = true;
-            $cacheFile = dirname(__DIR__, 2) . '/bootstrap/cache/config.php';
+            $cacheFile = \HexaGen\Core\Application::basePath() . '/bootstrap/cache/config.php';
             if (file_exists($cacheFile)) {
                 static::$bootstrapCache = require $cacheFile;
             }
@@ -24,7 +24,7 @@ class Config
             if (static::$bootstrapCache !== null) {
                 static::$cache[$file] = static::$bootstrapCache[$file] ?? [];
             } else {
-                $configPath = dirname(__DIR__, 2) . '/config/' . $file . '.php';
+                $configPath = \HexaGen\Core\Application::basePath() . '/config/' . $file . '.php';
                 static::$cache[$file] = file_exists($configPath) ? (require $configPath) : [];
             }
         }

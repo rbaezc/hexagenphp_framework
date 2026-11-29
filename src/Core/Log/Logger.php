@@ -79,7 +79,7 @@ class Logger
 
     private function writeToFile(string $entry): void
     {
-        $path = $this->config['path'] ?? (dirname(__DIR__, 3) . '/var/log/app.log');
+        $path = $this->config['path'] ?? (\HexaGen\Core\Application::basePath() . '/var/log/app.log');
         $dir  = dirname($path);
 
         if (!is_dir($dir)) {

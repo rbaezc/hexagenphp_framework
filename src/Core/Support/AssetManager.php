@@ -19,7 +19,7 @@ class AssetManager
         }
 
         // Fallback: append file modification time as cache buster
-        $publicPath = dirname(__DIR__, 3) . '/public/' . ltrim($path, '/');
+        $publicPath = \HexaGen\Core\Application::basePath() . '/public/' . ltrim($path, '/');
         if (file_exists($publicPath)) {
             $mtime = filemtime($publicPath);
             return $baseUrl . '/' . ltrim($path, '/') . '?v=' . $mtime;
@@ -31,7 +31,7 @@ class AssetManager
     public static function vite(string|array $entrypoints): string
     {
         $baseUrl = rtrim((string) \HexaGen\Core\Config::get('app.url', ''), '/');
-        $hotFile = dirname(__DIR__, 3) . '/public/hot';
+        $hotFile = \HexaGen\Core\Application::basePath() . '/public/hot';
 
         // HMR mode: use Vite dev server
         if (file_exists($hotFile)) {
@@ -86,8 +86,8 @@ class AssetManager
         static::$manifestLoaded = true;
 
         $paths = [
-            dirname(__DIR__, 3) . '/public/build/manifest.json',
-            dirname(__DIR__, 3) . '/public/mix-manifest.json',
+            \HexaGen\Core\Application::basePath() . '/public/build/manifest.json',
+            \HexaGen\Core\Application::basePath() . '/public/mix-manifest.json',
         ];
 
         foreach ($paths as $path) {

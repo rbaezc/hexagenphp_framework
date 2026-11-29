@@ -50,7 +50,7 @@ class MigrateRollbackCommand extends Command
             return Command::SUCCESS;
         }
 
-        $migrationsDir = dirname(__DIR__, 3) . '/database/migrations';
+        $migrationsDir = \HexaGen\Core\Application::basePath() . '/database/migrations';
 
         foreach ($migrations as $name) {
             $file = $migrationsDir . '/' . $name . '.php';

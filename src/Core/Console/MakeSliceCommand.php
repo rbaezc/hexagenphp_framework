@@ -30,7 +30,7 @@ class MakeSliceCommand extends Command
             $modelName = substr($name, 0, -1);
         }
 
-        $projectDir = dirname(dirname(dirname(__DIR__)));
+        $projectDir = \HexaGen\Core\Application::basePath();
         $slicesDir = $projectDir . '/src/Slices/' . $name;
 
         if (is_dir($slicesDir)) {

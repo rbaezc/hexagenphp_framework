@@ -24,7 +24,7 @@ class MigrateCommand extends Command
 
         $this->ensureMigrationsTable($pdo);
 
-        $migrationsDir = dirname(__DIR__, 3) . '/database/migrations';
+        $migrationsDir = \HexaGen\Core\Application::basePath() . '/database/migrations';
         if (!is_dir($migrationsDir)) {
             $io->info('No migrations directory found. Nothing to migrate.');
             return Command::SUCCESS;

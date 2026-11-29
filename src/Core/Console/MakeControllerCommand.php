@@ -26,10 +26,10 @@ class MakeControllerCommand extends Command
         $slice = $input->getOption('slice');
 
         if ($slice) {
-            $dir       = dirname(__DIR__, 4) . "/src/Slices/{$slice}/Controllers";
-            $namespace = "HexaGen\\Slices\\{$slice}\\Controllers";
+            $dir       = \HexaGen\Core\Application::basePath() . "/src/Slices/{$slice}/Controller";
+            $namespace = "HexaGen\\Slices\\{$slice}\\Controller";
         } else {
-            $dir       = dirname(__DIR__, 4) . '/src/Controllers';
+            $dir       = \HexaGen\Core\Application::basePath() . '/src/Controllers';
             $namespace = 'HexaGen\\Controllers';
         }
 
@@ -49,7 +49,7 @@ class MakeControllerCommand extends Command
 
         file_put_contents($file, $body);
 
-        $location = $slice ? "src/Slices/{$slice}/Controllers/{$name}.php" : "src/Controllers/{$name}.php";
+        $location = $slice ? "src/Slices/{$slice}/Controller/{$name}.php" : "src/Controllers/{$name}.php";
         $io->success("Controller created: {$location}");
 
         return Command::SUCCESS;

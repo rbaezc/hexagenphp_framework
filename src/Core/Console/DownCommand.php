@@ -21,7 +21,7 @@ class DownCommand extends Command
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $io   = new SymfonyStyle($input, $output);
-        $file = dirname(__DIR__, 3) . '/storage/framework/maintenance.php';
+        $file = \HexaGen\Core\Application::basePath() . '/storage/framework/maintenance.php';
 
         if (!is_dir(dirname($file))) {
             mkdir(dirname($file), 0755, true);

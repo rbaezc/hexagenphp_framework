@@ -54,7 +54,10 @@ class Handler implements ExceptionHandlerInterface
     protected function renderHtml(Request $request, \Throwable $e, bool $debug): Response
     {
         $status    = method_exists($e, 'getStatusCode') ? $e->getStatusCode() : 500;
-        $viewsDir  = dirname(__DIR__, 3) . '/resources/views/errors';
+        $viewsDir  = \HexaGen\Core\Application::basePath('resources/views/errors');
+        if (!is_dir($viewsDir)) {
+            $viewsDir = \HexaGen\Core\Application::frameworkPath('resources/views/errors');
+        }
         $viewFile  = "{$viewsDir}/{$status}.twig";
         $fallback  = "{$viewsDir}/500.twig";
 
