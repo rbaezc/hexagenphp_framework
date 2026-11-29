@@ -22,13 +22,7 @@ class MakeSliceCommand extends Command
         $io = new SymfonyStyle($input, $output);
         $name = ucfirst($input->getArgument('name'));
         
-        // Spanish singularizer for Model name
-        $modelName = $name;
-        if (str_ends_with($name, 'es')) {
-            $modelName = substr($name, 0, -2);
-        } elseif (str_ends_with($name, 's')) {
-            $modelName = substr($name, 0, -1);
-        }
+        $modelName = self::singular($name);
 
         $projectDir = \HexaGen\Core\Application::basePath();
         $slicesDir = $projectDir . '/src/Slices/' . $name;
@@ -147,13 +141,8 @@ PHP;
             $dbConn = new \HexaGen\Core\Database\DatabaseConnection();
             $pdo = $dbConn->getPdo();
 
-            // Resolve same pluralized table name
-            $tableName = strtolower(preg_replace('/(?<!^)[A-Z]/', '_$0', $modelName));
-            if (preg_match('/[bcdfghjklmnpqrstvwxz]$/i', $tableName)) {
-                $tableName .= 'es';
-            } else {
-                $tableName .= 's';
-            }
+            // Same table name the generated model will look for
+            $tableName = \HexaGen\Core\Database\Model::tableNameFor($modelName);
 
             // Validate identifier before using in DDL (only alphanumeric + underscore allowed)
             if (!preg_match('/^[a-zA-Z_][a-zA-Z0-9_]*$/', $tableName)) {
@@ -168,6 +157,24 @@ PHP;
 
         $io->success(sprintf('Vertical slice "%s" generated (model singularized as "%s").', $name, $modelName));
         return Command::SUCCESS;
+    }
+
+    /**
+     * Basic English singular for the model name: Categories -> Category,
+     * Boxes -> Box, Classes -> Class, Services -> Service, Flights -> Flight.
+     */
+    public static function singular(string $name): string
+    {
+        if (preg_match('/[^aeiou]ies$/i', $name)) {
+            return substr($name, 0, -3) . 'y';
+        }
+        if (preg_match('/(ss|x|z|ch|sh)es$/i', $name)) {
+            return substr($name, 0, -2);
+        }
+        if (preg_match('/[^su]s$/i', $name)) {
+            return substr($name, 0, -1);
+        }
+        return $name;
     }
 
     /**

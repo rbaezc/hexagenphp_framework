@@ -31,7 +31,7 @@ export default defineConfig({
       { text: 'Features', link: '/features/routing' },
       { text: 'CLI', link: '/cli/' },
       {
-        text: 'v2.2.0',
+        text: 'v2.3.0',
         items: [
           { text: 'Changelog', link: 'https://github.com/rbaezc/hexagenphp_framework/blob/main/CHANGELOG.md' },
           { text: 'Packagist', link: 'https://packagist.org/packages/rbaezc/hexagenphp-framework' },

@@ -10,9 +10,9 @@ use HexaGen\Core\Kernel;
  * Extend it in your tests and use $this->get(), $this->post(), etc.
  *
  * Example:
- *   class ProductosTest extends TestCase {
- *       public function test_lista_productos(): void {
- *           $this->get('/productos')
+ *   class ProductsTest extends TestCase {
+ *       public function test_lists_products(): void {
+ *           $this->get('/products')
  *                ->assertOk()
  *                ->assertJsonCount(3, 'data');
  *       }
