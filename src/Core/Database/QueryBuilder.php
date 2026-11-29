@@ -428,7 +428,7 @@ class QueryBuilder
     {
         if (
             \HexaGen\Core\Config::get('telemetry.trace_queries', false)
-            && \HexaGen\Core\Config::get('telemetry.enabled', true)
+            && \HexaGen\Core\Config::get('telemetry.enabled', false)
         ) {
             $span = \HexaGen\Core\Observability\Telemetry::startSpan('db.query', [
                 'db.statement' => $sql,

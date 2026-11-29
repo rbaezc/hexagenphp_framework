@@ -38,7 +38,7 @@ return [
         'CORS_ALLOWED_ORIGINS'   => '',
         'RATE_LIMIT_REQUESTS'    => '60',
         'RATE_LIMIT_WINDOW'      => '60',
-        'TELEMETRY_ENABLED'      => 'true',
+        'TELEMETRY_ENABLED'      => 'false',
         'OTEL_SERVICE_NAME'      => 'hexagen-app',
     ],
 
