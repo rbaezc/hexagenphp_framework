@@ -27,12 +27,14 @@
         "guzzlehttp/guzzle": "^7.0"
     },
     "require-dev": {
-        "phpunit/phpunit": "^10.0",
         "fakerphp/faker": "^1.23",
+        "google/protobuf": "^4.30",
+        "phpunit/phpunit": "^10.0",
         "psy/psysh": "^0.12"
     },
     "suggest": {
         "aws/aws-sdk-php": "Required for the S3 storage driver (^3.0)",
+        "google/protobuf": "Typed messages for Connect, gRPC-Web and gRPC services (^4.30)",
         "ext-pcntl": "Required for graceful schedule:work daemon shutdown"
     },
     "bin": ["hexaphp"],

@@ -77,7 +77,7 @@ export default defineConfig({
             { text: 'Middleware', link: '/features/middleware' },
             { text: 'Validation', link: '/features/validation' },
             { text: 'HTTP Client', link: '/features/http-client' },
-            { text: 'gRPC (experimental)', link: '/features/grpc' },
+            { text: 'RPC: Connect, gRPC-Web, gRPC', link: '/features/grpc' },
           ],
         },
         {

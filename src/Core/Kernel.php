@@ -313,17 +313,25 @@ class Kernel
         \HexaGen\Core\CurrentRequest::set($request);
         \HexaGen\Core\Auth\AuthManager::setRequest($request);
 
-        // 1. gRPC: only with GRPC_ENABLED=true, and always through the
-        //    global middlewares (before, any request with that
-        //    Content-Type skipped authentication, rate limiting and headers).
-        $contentType = $request->headers->get('Content-Type') ?? '';
-        if (self::grpcEnabled() && str_starts_with($contentType, 'application/grpc')) {
-            try {
-                return $this->runPipeline($request, $this->globalMiddlewares, fn (Request $r): Response => $this->handleGrpc($r));
-            } catch (\Throwable $e) {
-                ($this->exceptionHandler ?? new \HexaGen\Core\Exceptions\Handler())->report($e);
-                return self::grpcError(13, 'Internal error');
-            }
+        // 1. RPC (gRPC, gRPC-Web, Connect): only with GRPC_ENABLED=true, and
+        //    always through the global middlewares (authentication, rate
+        //    limiting, security headers), like any other request.
+        if (\HexaGen\Core\Rpc\RpcServer::enabled() && \HexaGen\Core\Rpc\Protocol::isPreflight($request)) {
+            // CorsMiddleware answers the preflight; RPC paths have no router route.
+            return $this->runPipeline($request, $this->globalMiddlewares, static fn (): Response => new Response('', 204));
+        }
+        if (\HexaGen\Core\Rpc\RpcServer::enabled()
+            && ($protocol = \HexaGen\Core\Rpc\Protocol::detect($request)) !== null) {
+            $handler = $this->exceptionHandler ?? new \HexaGen\Core\Exceptions\Handler();
+            $server  = new \HexaGen\Core\Rpc\RpcServer(
+                new \HexaGen\Core\Rpc\ServiceInvoker($this->container),
+                static fn (\Throwable $e) => $handler->report($e),
+            );
+            return $server->handle(
+                $request,
+                $protocol,
+                fn (Request $r, callable $final): Response => $this->runPipeline($r, $this->globalMiddlewares, $final),
+            );
         }
 
         $context = new RequestContext();
@@ -491,94 +499,6 @@ class Kernel
         return $pipeline($request);
     }
 
-    /**
-     * Native, pure-PHP gRPC router implementation.
-     */
-    private function handleGrpc(Request $request): Response
-    {
-        $path = trim($request->getPathInfo(), '/');
-        $parts = explode('/', $path);
-        // /package.Service/Method: identifiers only, never magic methods.
-        if (count($parts) !== 2
-            || !preg_match('/^[A-Za-z_][A-Za-z0-9_.]*$/', $parts[0])
-            || !preg_match('/^[A-Za-z][A-Za-z0-9_]*$/', $parts[1])) {
-            return self::grpcError(3, 'Invalid gRPC path'); // INVALID_ARGUMENT
-        }
-
-        [$service, $method] = $parts;
-        
-        // Resolve gRPC Service controller (global or slice-specific)
-        $serviceClass = "HexaGen\\Grpc\\" . $service;
-        if (!$this->container->has($serviceClass) && !class_exists($serviceClass)) {
-            $sliceName = explode('.', $service)[0] ?? $service;
-            $serviceClass = "HexaGen\\Slices\\" . ucfirst($sliceName) . "\\Controller\\" . ucfirst($sliceName) . "GrpcController";
-        }
-        
-        if (!$this->container->has($serviceClass) && !class_exists($serviceClass)) {
-            return new Response('gRPC Service Not Found', 404, [
-                'content-type' => 'application/grpc',
-                'grpc-status' => '12' // UNIMPLEMENTED
-            ]);
-        }
-        
-        $instance = $this->container->has($serviceClass) 
-            ? $this->container->get($serviceClass) 
-            : new $serviceClass();
-            
-        if (!is_callable([$instance, $method])) {
-            return new Response('gRPC Method Not Found', 404, [
-                'content-type' => 'application/grpc',
-                'grpc-status' => '12' // UNIMPLEMENTED
-            ]);
-        }
-        
-        // The body is a gRPC frame: 1 compression byte + 4 length bytes
-        // (big-endian) + the protobuf message. The method only receives the message.
-        $frame = $request->getContent();
-        if (strlen($frame) < 5) {
-            return self::grpcError(3, 'Missing gRPC message frame');
-        }
-        $header = unpack('Cflag/Nlength', substr($frame, 0, 5));
-        if ($header['flag'] !== 0) {
-            return self::grpcError(12, 'Compressed messages are not supported'); // UNIMPLEMENTED
-        }
-        $rawPayload = substr($frame, 5);
-        if (strlen($rawPayload) !== $header['length']) {
-            return self::grpcError(3, 'gRPC frame length mismatch');
-        }
-
-        try {
-            $result = (string) $instance->$method($rawPayload);
-        } catch (\Throwable $e) {
-            ($this->exceptionHandler ?? new \HexaGen\Core\Exceptions\Handler())->report($e);
-            return self::grpcError(13, 'Internal error'); // no internal details
-        }
-
-        // Format gRPC frame (1 byte zero status + 4 bytes big-endian length + payload)
-        $responseBody = pack('C', 0) . pack('N', strlen($result)) . $result;
-
-        return new Response($responseBody, 200, [
-            'Content-Type' => 'application/grpc',
-            'grpc-status' => '0', // OK
-            'grpc-message' => 'OK'
-        ]);
-    }
-
-    private static function grpcEnabled(): bool
-    {
-        return filter_var(getenv('GRPC_ENABLED') ?: 'false', FILTER_VALIDATE_BOOLEAN);
-    }
-
-    /** "Trailers-only" gRPC response with an error status code. */
-    private static function grpcError(int $status, string $message): Response
-    {
-        return new Response('', 200, [
-            'Content-Type' => 'application/grpc',
-            'grpc-status'  => (string) $status,
-            'grpc-message' => rawurlencode($message),
-        ]);
-    }
-    
     /**
      * Instantiate controller class, injecting constructor parameters from DI container.
      */

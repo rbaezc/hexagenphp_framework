@@ -30,6 +30,13 @@ class CsrfMiddleware implements MiddlewareInterface
             return $next($request);
         }
 
+        // RPC calls (gRPC, gRPC-Web, Connect) need no token: their content types
+        // are not CORS-safelisted, so a cross-site form cannot send them and a
+        // cross-site script needs a preflight that CORS controls.
+        if (\HexaGen\Core\Rpc\RpcServer::enabled() && \HexaGen\Core\Rpc\Protocol::detect($request) !== null) {
+            return $next($request);
+        }
+
         // Skip excluded paths
         $path = $request->getPathInfo();
         foreach ($except as $pattern) {
