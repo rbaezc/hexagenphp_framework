@@ -47,8 +47,8 @@ Delete the folder and the feature is gone. Read the folder and you understand th
 - **FrankenPHP worker mode.** The kernel boots once and serves thousands of requests per process. Routes, reflection and middleware are cached, and per-request state is reset after every response.
 - **One ORM, four engines.** HexaORM is Active Record on PDO. The query builder, Schema Builder, queue and validator generate the right SQL for each engine, and the test suite runs against all of them on every push.
 - **Batteries included.** Auth (session and JWT), validation, mail, queues, cache, storage, events, notifications, scheduler, i18n, Twig views, OpenAPI generation and an HTTP test client.
-- **Secure by default.** CSRF, security headers, bcrypt with rehash, hidden model attributes, and HMAC-signed queue and cache payloads.
 - **Connect and gRPC-Web in pure PHP.** Serve `.proto` services to Go, TypeScript, Swift and Kotlin clients, or to `curl`, with no extension or proxy.
+- **Secure by default.** CSRF, security headers, bcrypt with rehash, hidden model attributes, and HMAC-signed queue and cache payloads.
 
 ## Quick start
 
