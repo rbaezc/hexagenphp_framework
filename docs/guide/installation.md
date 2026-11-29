@@ -4,7 +4,7 @@
 
 - PHP 8.3+
 - Composer
-- SQLite (dev) / MySQL / PostgreSQL (production)
+- SQLite (dev) / PostgreSQL / MySQL / MariaDB (production)
 - Redis _(optional — cache and queues)_
 - FrankenPHP _(optional — recommended for production)_
 
@@ -28,10 +28,16 @@ APP_NAME=MyApp
 APP_ENV=local
 APP_DEBUG=true
 APP_URL=http://localhost:8000
-APP_KEY=                        # generate a random 32-char key
+APP_KEY=                        # required, see below
 
 DB_DRIVER=sqlite
 DB_DATABASE=database            # creates database/database.sqlite
+```
+
+`APP_KEY` signs queue and cache payloads and encrypts `encrypted` model attributes. Generate one with:
+
+```bash
+php -r "echo bin2hex(random_bytes(32));"
 ```
 
 ## Run migrations
@@ -50,16 +56,18 @@ php hexaphp server:start
 
 Open `http://localhost:8000` in your browser.
 
-## MySQL / PostgreSQL
+## PostgreSQL / MySQL / MariaDB
 
 ```ini
-DB_DRIVER=mysql
+DB_DRIVER=mysql                 # pgsql for PostgreSQL; mysql for MySQL and MariaDB
 DB_HOST=127.0.0.1
 DB_PORT=3306
 DB_DATABASE=my_app
 DB_USER=root
 DB_PASSWORD=secret
 ```
+
+MariaDB uses the `mysql` driver (`pdo_mysql`).
 
 The framework creates the database automatically if it doesn't exist.
 

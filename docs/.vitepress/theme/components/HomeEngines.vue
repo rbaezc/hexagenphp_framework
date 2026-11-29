@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // Mirrors the CI matrix in .github/workflows/tests.yml.
-const targets = ['PostgreSQL 16', 'MySQL 8.4', 'SQLite', 'PHP 8.3 · 8.4 · 8.5']
+const targets = ['PostgreSQL 16', 'MySQL 8.4', 'MariaDB 11.4', 'SQLite', 'PHP 8.3 · 8.4 · 8.5']
 </script>
 
 <template>

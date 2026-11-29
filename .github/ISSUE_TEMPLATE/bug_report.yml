@@ -1,0 +1,45 @@
+name: Bug report
+description: Something does not work as documented.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Minimal reproduction
+      description: The smallest code or command that shows the problem.
+      render: php
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: HexaGen PHP version
+      placeholder: v2.1.1
+    validations:
+      required: true
+  - type: input
+    id: php
+    attributes:
+      label: PHP version
+      placeholder: "8.4"
+    validations:
+      required: true
+  - type: dropdown
+    id: db
+    attributes:
+      label: Database
+      options: [SQLite, PostgreSQL, MySQL, MariaDB, Not database related]
+    validations:
+      required: true
+  - type: dropdown
+    id: runtime
+    attributes:
+      label: Runtime
+      options: [FrankenPHP worker mode, FrankenPHP classic, PHP built-in server, PHP-FPM, Other]
